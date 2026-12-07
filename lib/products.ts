@@ -1,0 +1,58 @@
+import { supabase } from './supabase';
+import { emptyNutritionFacts, normalizeNutritionFacts, type NutritionFacts } from './nutrition';
+
+export type MenuProduct = {
+  id: string;
+  tr: string;
+  ar: string;
+  en: string;
+  price: number;
+  category: 'bakery' | 'dessert' | 'drinks';
+  nutrition_facts: NutritionFacts;
+  nutrition_basis: string | null;
+};
+
+// Keep the menu in the same readable order as the shop's printed list.
+const productOrder = [
+  'kir-pidesi', 'kol-boregi-porsiyon', 'kurt-boregi-porsiyon', 'su-boregi-porsiyon',
+  'boyoz', 'pogaca-sade', 'pogaca-peynirli', 'pogaca-kasarli', 'pogaca-zeytinli',
+  'acma-sade', 'acma-kasarli', 'acma-zeytinli', 'acma-cikolatali', 'pizza',
+  'simit-sade', 'simit-tereyagli', 'simit-kasarli', 'simit-zeytinli', 'sandvic',
+  'ekler-kg', 'snickers-ekler-kg', 'supangle', 'profiterol', 'sutlac',
+  'muhallebi-cesitleri', 'kazandibi', 'tahinli', 'elmali', 'portakalli',
+  'havuc-kek', 'izmir-bombasi', 'trilece', 'kucuk-cay', 'buyuk-cay',
+];
+
+export async function fetchMenuProducts(): Promise<MenuProduct[]> {
+  if (!supabase) throw new Error('SUPABASE_NOT_CONFIGURED');
+
+  let { data, error } = await supabase
+    .from('products')
+    .select('id, name_tr, name_ar, name_en, category, price_try, nutrition_facts, nutrition_basis')
+    .eq('is_active', true);
+
+  // Keep the menu working if the app is opened before the nutrition migration is applied.
+  if (error?.code === '42703' || error?.message?.includes('nutrition')) {
+    const fallback = await supabase
+      .from('products')
+      .select('id, name_tr, name_ar, name_en, category, price_try')
+      .eq('is_active', true);
+    data = fallback.data;
+    error = fallback.error;
+  }
+  if (error) throw error;
+
+  const orderIndex = new Map(productOrder.map((id, index) => [id, index]));
+  return (data ?? [])
+    .map((row) => ({
+      id: row.id,
+      tr: row.name_tr,
+      ar: row.name_ar,
+      en: row.name_en,
+      price: row.price_try,
+      category: row.category as MenuProduct['category'],
+      nutrition_facts: normalizeNutritionFacts(row.nutrition_facts ?? emptyNutritionFacts),
+      nutrition_basis: row.nutrition_basis ?? null,
+    }))
+    .sort((a, b) => (orderIndex.get(a.id) ?? productOrder.length) - (orderIndex.get(b.id) ?? productOrder.length) || a.id.localeCompare(b.id));
+}

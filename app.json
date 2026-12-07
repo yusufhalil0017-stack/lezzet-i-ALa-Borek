@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "Lezzet-i Âlâ Börek",
+    "slug": "lezzet-i-ala-borek",
+    "version": "1.0.0",
+    "orientation": "default",
+    "userInterfaceStyle": "light",
+    "ios": { "supportsTablet": true },
+    "android": { "adaptiveIcon": { "backgroundColor": "#efe7dc" } }
+  }
+}
