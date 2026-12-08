@@ -47,3 +47,9 @@ Before a staff member can sign in:
 3. The staff member signs in from the app using that Supabase Auth email and password.
 
 Only accounts listed in `shop_admins` can read customer/order details, update products and plan prices, confirm shop payment, or manage memberships. Do not put database passwords or the Supabase secret key in the app.
+
+### Shop income summary
+
+Apply `supabase/migrations/202612080001_shop_sales_summary.sql` in the Supabase SQL Editor after the earlier migrations. The staff **Revenue and till** section shows today's income, yesterday's income, the current week, and the current month. Totals include only order amounts with a `shop_payment_confirmed_at` timestamp, using the shop's Europe/Istanbul timezone and a Monday week start. Membership fees are included when they were collected with an order and the staff member confirmed that payment. The query creates a staff-only summary function and does not change or delete existing orders.
+
+Apply `supabase/migrations/202612080002_shop_membership_summary.sql` as well. This adds staff-only counts for total, active, pending, and expired/cancelled memberships. The membership page still lists the latest 200 records with customer and membership details; the summary counts include every record.

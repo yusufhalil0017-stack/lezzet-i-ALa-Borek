@@ -33,6 +33,20 @@ export type ShopMembership = {
   customer: { full_name: string; email: string | null; phone: string | null };
 };
 
+export type ShopSalesSummary = {
+  today_try: number;
+  yesterday_try: number;
+  week_try: number;
+  month_try: number;
+};
+
+export type ShopMembershipSummary = {
+  total_count: number;
+  active_count: number;
+  pending_count: number;
+  other_count: number;
+};
+
 async function rpc<T>(name: string, params?: Record<string, unknown>): Promise<T> {
   if (!supabase) throw new Error('SUPABASE_NOT_CONFIGURED');
   const { data, error } = await supabase.rpc(name, params);
@@ -54,6 +68,8 @@ export async function signOutShopAdmin() {
 }
 
 export const fetchShopOrders = () => rpc<ShopOrder[]>('shop_admin_list_orders');
+export const fetchShopSalesSummary = () => rpc<ShopSalesSummary>('shop_admin_sales_summary');
+export const fetchShopMembershipSummary = () => rpc<ShopMembershipSummary>('shop_admin_membership_summary');
 export async function fetchShopProducts(): Promise<ShopProduct[]> {
   const products = await rpc<Array<Omit<ShopProduct, 'nutrition_facts' | 'nutrition_basis'> & { nutrition_facts?: Partial<NutritionFacts> | null; nutrition_basis?: string | null }>>('shop_admin_list_products');
   return products.map((product) => ({
