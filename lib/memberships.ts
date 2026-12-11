@@ -1,4 +1,4 @@
-import { supabase } from './supabase';
+import { customerSupabase } from './supabase';
 
 export type CustomerMembership = {
   planId: 'weekly' | 'monthly';
@@ -14,9 +14,9 @@ export type CustomerMembership = {
 };
 
 export async function fetchCustomerMembership(customerId: string): Promise<CustomerMembership | null> {
-  if (!supabase) throw new Error('SUPABASE_NOT_CONFIGURED');
+  if (!customerSupabase) throw new Error('SUPABASE_NOT_CONFIGURED');
 
-  const { data, error } = await supabase.rpc('get_customer_membership', {
+  const { data, error } = await customerSupabase.rpc('get_customer_membership', {
     p_customer_id: customerId,
   });
   if (error) throw error;

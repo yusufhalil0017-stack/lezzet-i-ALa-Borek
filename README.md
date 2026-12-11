@@ -11,7 +11,7 @@ npm install
 npm start
 ```
 
-The Expo UI includes all 34 menu items from the supplied menu photo, translated labels, optional weekly/monthly membership, renewal preference, pickup/delivery selection, quantity controls, checkout summary, and a customer details prompt after 15 seconds. Customer contact submissions now call Supabase and are restricted by the included RLS migration to consented inserts; customer records have no client read policy. Database writes remain inactive until a Supabase project is created, the migration is applied, `.env` is configured, and the new dependencies are installed. Payment, active-subscription enforcement, delivery coverage, order processing, and admin tools remain unconnected. The policy page is a draft and must be completed and hosted before release. See [the project plan](../خطة-تطبيق-Lezzet-i-Ala.md).
+The Expo UI includes the translated menu, customer accounts, weekly/monthly memberships, subscription Coins, orders, and shop management. Customers and staff have separate persistent Supabase Auth sessions. Staff order and membership screens refresh through Supabase Realtime, with a quiet polling fallback. Push notifications use Expo Push Service and a Supabase Edge Function. These server-side features remain inactive until the migrations and function below are configured in the Supabase project. The app does not collect payment; the shop confirms payment and activates memberships. The privacy policy is available in English, Turkish, and Arabic at [privacy-policy.md](privacy-policy.md), and the [public policy URL](https://github.com/yusufhalil0017-stack/lezzet-i-ALa-Borek/blob/main/privacy-policy.md) is intended for App Store Connect and the in-app privacy link. See [the project plan](../خطة-تطبيق-Lezzet-i-Ala.md).
 
 ## Connect Supabase
 
@@ -53,3 +53,39 @@ Only accounts listed in `shop_admins` can read customer/order details, update pr
 Apply `supabase/migrations/202612080001_shop_sales_summary.sql` in the Supabase SQL Editor after the earlier migrations. The staff **Revenue and till** section shows today's income, yesterday's income, the current week, and the current month. Totals include only order amounts with a `shop_payment_confirmed_at` timestamp, using the shop's Europe/Istanbul timezone and a Monday week start. Membership fees are included when they were collected with an order and the staff member confirmed that payment. The query creates a staff-only summary function and does not change or delete existing orders.
 
 Apply `supabase/migrations/202612080002_shop_membership_summary.sql` as well. This adds staff-only counts for total, active, pending, and expired/cancelled memberships. The membership page still lists the latest 200 records with customer and membership details; the summary counts include every record.
+
+## Customer accounts, live updates, and notifications
+
+Apply these migrations in order after the migrations above:
+
+1. `supabase/migrations/202612090001_membership_coins_history.sql`
+2. `supabase/migrations/202612090002_customer_accounts_realtime_push.sql`
+3. `supabase/migrations/202612090003_customer_account_deletion.sql`
+4. `supabase/migrations/202612100001_customer_profile_settings.sql`
+
+The second migration links customer profiles to verified Supabase Auth users, restricts customer membership/history reads to the signed-in account, enables live order and membership changes, and creates the push-token/outbox tables and notification triggers. The third adds account deletion. The fourth adds secure profile editing and a per-account avatar upload bucket. Review the SQL before running the migrations in the Supabase SQL Editor.
+
+Customer email confirmation and password recovery use Supabase PKCE links. In **Authentication → URL Configuration → Redirect URLs**, allow `lezzetiala://auth/callback` for iOS/Android and the exact root URL of the published web app (for example `https://your-site.example/`). Web email links return to the app root with a one-time `code`; local `localhost` URLs are intentionally rejected. Complete the link in the same browser/device that started signup or password recovery, because Supabase PKCE keeps a one-time verifier there. The app can also finish existing older links that return tokens in the URL fragment. Email verification must be enabled in Supabase Auth.
+
+If Supabase's built-in email sender reports an email rate limit, wait for the cooldown before retrying. To support normal customer use, configure and verify a custom SMTP provider in Supabase Auth; a DNS-verified Resend sender is one option. Do not paste SMTP/API secrets into the Expo app.
+
+Deploy the push function from this project after linking the Supabase CLI to the same project:
+
+```sh
+npx supabase functions deploy push-notifications --no-verify-jwt
+npx supabase secrets set NOTIFICATION_WEBHOOK_SECRET="a-long-random-secret"
+```
+
+After applying `202612100001_customer_profile_settings.sql`, redeploy account deletion so it also removes the customer's profile photo:
+
+```sh
+npx supabase functions deploy delete-customer-account
+```
+
+Set the same secret as the `x-notification-secret` header on a Supabase Database Webhook for **INSERT** events on `public.notification_outbox`, targeting the deployed `push-notifications` function. The function also uses the Supabase-provided `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` on the server; never copy the service-role key into the Expo app.
+
+To receive remote push notifications on iPhone, configure the app's Apple push credentials in EAS, then create and install an iOS development or internal build. Expo Go is not sufficient for remote push on the current SDK. Notifications also require the user to grant notification permission. In-app realtime updates do not depend on push permission.
+
+Customer passwords and sessions are stored by Supabase Auth; native refresh tokens use SecureStore. Signing out clears that account's session on the device while leaving its server-side profile and order history available when the same account signs back in. Staff and customer sessions use separate storage keys.
+
+The customer profile screen edits the saved name and phone number, changes the Supabase Auth password, uploads a profile photo, and provides account switching, sign-out, and account deletion. The photo bucket allows public image reads and limits each signed-in account to uploads in its own user-ID folder; do not store sensitive images there. On iOS, the image-picker permission text is configured in `app.json`; rebuilding the iOS app is required to include the new native module.

@@ -1,16 +1,26 @@
 import type { User } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 import { emptyNutritionFacts, normalizeNutritionFacts, type NutritionFacts } from './nutrition';
+import { fetchShopMembershipCoinHistory, type MembershipCoinOrder } from './membershipCoins';
 
 export type ShopOrder = {
   id: string;
+  customer_id: string;
+  membership_id: string | null;
   created_at: string;
   status: string;
   fulfillment: 'pickup' | 'delivery';
   delivery_address: string | null;
   subtotal_try: number;
   amount_due_try: number;
+  payment_method?: 'cash' | 'subscription';
+  membership_coins_spent?: number;
   shop_payment_confirmed_at: string | null;
+  shop_payment_confirmed_by: string | null;
+  payment_confirmed_by_email: string | null;
+  shop_last_handled_by: string | null;
+  shop_last_handled_at: string | null;
+  handled_by_email: string | null;
   customer: { full_name: string; email: string | null; phone: string | null };
   items: Array<{ item_name: string; quantity: number; unit_price_try: number; covered_by_membership: boolean }>;
   membership: { id: string; plan_id: string; status: string; ends_at: string | null } | null;
@@ -19,7 +29,7 @@ export type ShopOrder = {
 export type ShopProduct = {
   id: string; name_tr: string; name_ar: string; name_en: string;
   category: 'bakery' | 'dessert' | 'drinks'; price_try: number; is_active: boolean;
-  nutrition_facts: NutritionFacts; nutrition_basis: string | null;
+  nutrition_facts: NutritionFacts; nutrition_basis: string | null; image_url: string | null;
 };
 
 export type ShopPlan = {
@@ -28,8 +38,9 @@ export type ShopPlan = {
 };
 
 export type ShopMembership = {
-  id: string; plan_id: 'weekly' | 'monthly'; status: string; starts_at: string | null;
+  id: string; customer_id: string; plan_id: 'weekly' | 'monthly'; status: string; starts_at: string | null;
   ends_at: string | null; created_at: string;
+  coin_balance: number; coin_limit: number;
   customer: { full_name: string; email: string | null; phone: string | null };
 };
 
@@ -92,17 +103,47 @@ export function updateShopProduct(product: ShopProduct) {
     p_is_active: product.is_active,
     p_nutrition_facts: product.nutrition_facts,
     p_nutrition_basis: product.nutrition_basis,
+    p_image_url: product.image_url,
   });
 }
 
-export function updateShopPlan(plan: Pick<ShopPlan, 'id' | 'price_try' | 'daily_allowance_try' | 'is_active'>) {
+export function createShopProduct(product: ShopProduct) {
+  return rpc<null>('shop_admin_create_product', {
+    p_id: product.id,
+    p_name_tr: product.name_tr,
+    p_name_ar: product.name_ar,
+    p_name_en: product.name_en,
+    p_category: product.category,
+    p_price_try: product.price_try,
+    p_image_url: product.image_url,
+  });
+}
+
+export async function uploadShopProductImage(uri: string, mimeType?: string | null): Promise<string> {
+  if (!supabase) throw new Error('SUPABASE_NOT_CONFIGURED');
+  const response = await fetch(uri);
+  if (!response.ok) throw new Error('PRODUCT_IMAGE_READ_FAILED');
+  const bytes = await response.arrayBuffer();
+  if (bytes.byteLength > 5 * 1024 * 1024) throw new Error('PRODUCT_IMAGE_TOO_LARGE');
+  const contentType = mimeType?.startsWith('image/') ? mimeType : 'image/jpeg';
+  const extension = contentType === 'image/png' ? 'png' : contentType === 'image/webp' ? 'webp' : 'jpg';
+  const path = `${Date.now()}-${Math.random().toString(36).slice(2, 9)}.${extension}`;
+  const { error } = await supabase.storage.from('shop-product-images').upload(path, bytes, { contentType, cacheControl: '3600' });
+  if (error) throw error;
+  return supabase.storage.from('shop-product-images').getPublicUrl(path).data.publicUrl;
+}
+
+export function updateShopPlan(plan: Pick<ShopPlan, 'id' | 'price_try' | 'allowance_try' | 'is_active'>) {
   return rpc<null>('shop_admin_update_plan', {
     p_plan_id: plan.id,
     p_price_try: plan.price_try,
-    p_daily_allowance_try: plan.daily_allowance_try,
+    p_coin_grant_try: plan.allowance_try,
     p_is_active: plan.is_active,
   });
 }
+
+export { fetchShopMembershipCoinHistory };
+export type { MembershipCoinOrder };
 
 export function updateShopOrder(orderId: string, status: string, confirmPayment: boolean) {
   return rpc<null>('shop_admin_update_order', {

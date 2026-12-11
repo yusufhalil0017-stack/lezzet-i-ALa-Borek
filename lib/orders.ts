@@ -1,4 +1,4 @@
-import { supabase } from './supabase';
+import { customerSupabase } from './supabase';
 
 export type OrderSubmission = {
   customerId: string;
@@ -6,26 +6,46 @@ export type OrderSubmission = {
   deliveryAddress?: string;
   planId?: 'weekly' | 'monthly' | null;
   borrowFuture?: boolean;
+  useMembershipCredit?: boolean;
   items: Array<{ productId: string; quantity: number }>;
 };
 
 export type OrderSubmissionResult = { orderId: string; amountDueAtShop: number };
 
 export async function submitCustomerOrder(input: OrderSubmission): Promise<OrderSubmissionResult> {
-  if (!supabase) throw new Error('SUPABASE_NOT_CONFIGURED');
+  if (!customerSupabase) throw new Error('SUPABASE_NOT_CONFIGURED');
 
-  const { data, error } = await supabase.rpc('submit_customer_order', {
-    p_customer_id: input.customerId,
-    p_fulfillment: input.fulfillment,
-    p_delivery_address: input.deliveryAddress?.trim() || null,
-    p_items: input.items.map(({ productId, quantity }) => ({ product_id: productId, quantity })),
-    p_plan_id: input.planId ?? null,
-    p_borrow_future: input.borrowFuture ?? true,
-  });
+  const items = input.items.map(({ productId, quantity }) => ({ product_id: productId, quantity }));
+  const rpcResponse = input.planId
+    ? await customerSupabase.rpc('submit_customer_order', {
+      p_customer_id: input.customerId,
+      p_fulfillment: input.fulfillment,
+      p_delivery_address: input.deliveryAddress?.trim() || null,
+      p_items: items,
+      p_plan_id: input.planId ?? null,
+      p_borrow_future: input.borrowFuture ?? true,
+    })
+    : input.useMembershipCredit
+    ? await customerSupabase.rpc('submit_customer_subscription_order', {
+      p_customer_id: input.customerId,
+      p_fulfillment: input.fulfillment,
+      p_delivery_address: input.deliveryAddress?.trim() || null,
+      p_items: items,
+      p_borrow_future: input.borrowFuture ?? true,
+    })
+    : await customerSupabase.rpc('submit_customer_cash_order', {
+      p_customer_id: input.customerId,
+      p_fulfillment: input.fulfillment,
+      p_delivery_address: input.deliveryAddress?.trim() || null,
+      p_items: items,
+    });
+  const { data, error } = rpcResponse;
 
   if (error) {
+    if (error.message.includes('An active membership already exists')) throw new Error('ACTIVE_MEMBERSHIP_EXISTS');
     if (error.message.includes('MEMBERSHIP_BALANCE_EXCEEDED')) throw new Error('MEMBERSHIP_BALANCE_EXCEEDED');
     if (error.message.includes('SUBSCRIPTION_CREDIT_EXCEEDED')) throw new Error('SUBSCRIPTION_CREDIT_EXCEEDED');
+    if (error.message.includes('ACTIVE_MEMBERSHIP_REQUIRED')) throw new Error('ACTIVE_MEMBERSHIP_REQUIRED');
     throw error;
   }
   const result = data as { order_id?: unknown; amount_due_try?: unknown } | null;

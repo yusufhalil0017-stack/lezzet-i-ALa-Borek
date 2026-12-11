@@ -2,10 +2,34 @@
   "expo": {
     "name": "Lezzet-i Âlâ Börek",
     "slug": "lezzet-i-ala-borek",
+    "scheme": "lezzetiala",
     "version": "1.0.0",
     "orientation": "default",
     "userInterfaceStyle": "light",
-    "ios": { "supportsTablet": true },
-    "android": { "adaptiveIcon": { "backgroundColor": "#efe7dc" } }
+    "ios": {
+      "bundleIdentifier": "io.kktc.cafe",
+      "supportsTablet": true
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#efe7dc"
+      }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "c7b035a5-934c-465a-a061-08c5e32b55b7"
+      }
+    },
+    "owner": "yusuf-khaill4",
+    "plugins": [
+      "expo-secure-store",
+      "expo-notifications",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Lezzet-i Âlâ Börek to select a profile photo from your photo library."
+        }
+      ]
+    ]
   }
 }
