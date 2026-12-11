@@ -60,6 +60,12 @@ const orderHistoryCopy = {
   en: { title: 'My order history', empty: 'No orders yet.', loading: 'Loading orders…', error: 'Order history could not be loaded. Pull down to refresh.', invoice: 'Invoice', cash: 'Cash', subscription: 'Membership Coins', payment: 'Payment', paid: 'Paid', pending: 'Payment pending', status: 'Order status', handledBy: 'Staff handling the order', coins: 'Coins spent', subtotal: 'Subtotal' },
 } as const;
 
+const customerPageCopy = {
+  tr: { home: 'Ana sayfa', menu: 'Menü', orders: 'Siparişlerim', membership: 'Üyeliğim', profile: 'Hesabım', account: 'Hesap', settings: 'Ayarlar', actions: 'Hesap işlemleri', history: 'Sipariş geçmişi', signIn: 'Giriş yap', signInHint: 'Sipariş geçmişinizi görmek için giriş yapın.', profileHint: 'Profilinizi, siparişlerinizi ve üyeliğinizi buradan yönetin.', menuShortcut: 'Ürünlere göz atın', memberShortcut: 'Paketinizi ve Coins bakiyenizi görün.' },
+  ar: { home: 'الرئيسية', menu: 'القائمة', orders: 'طلباتي', membership: 'اشتراكي', profile: 'حسابي', account: 'الحساب', settings: 'الإعدادات', actions: 'إجراءات الحساب', history: 'سجل الطلبات والفواتير', signIn: 'تسجيل الدخول', signInHint: 'سجّل الدخول لعرض سجل طلباتك.', profileHint: 'أدر ملفك وطلباتك واشتراكك من هنا.', menuShortcut: 'تصفّح المنتجات', memberShortcut: 'اطّلع على باقتك ورصيد Coins.' },
+  en: { home: 'Home', menu: 'Menu', orders: 'My orders', membership: 'Membership', profile: 'My account', account: 'Account', settings: 'Settings', actions: 'Account actions', history: 'Order history and invoices', signIn: 'Sign in', signInHint: 'Sign in to view your order history.', profileHint: 'Manage your profile, orders, and membership here.', menuShortcut: 'Browse products', memberShortcut: 'View your plan and Coins balance.' },
+} as const;
+
 const coinCopy = {
   tr: { remaining: 'Kalan Coins', today: 'Bugün kullanılabilir', packageCoins: 'paket Coins', dailyHistory: 'Günlük Coins geçmişi', noHistory: 'Henüz abonelikten alışveriş yok.', historyError: 'Geçmiş yüklenemedi.', retry: 'Yenile', spent: 'Harcanan Coins', invoice: 'Fatura', dayTotal: 'Gün toplamı', items: 'Ürünler' },
   ar: { remaining: 'الـCoins المتبقية', today: 'المتاح اليوم', packageCoins: 'Coins في الباقة', dailyHistory: 'سجل Coins اليومي', noHistory: 'لا توجد مشتريات من الاشتراك بعد.', historyError: 'تعذر تحميل السجل.', retry: 'تحديث', spent: 'Coins المخصومة', invoice: 'الفاتورة', dayTotal: 'إجمالي اليوم', items: 'المنتجات' },
@@ -81,7 +87,6 @@ const orderMethodCopy = {
 export default function App() {
   const { width: windowWidth } = useWindowDimensions();
   const mainScrollRef = useRef<ScrollViewInstance>(null);
-  const tabOffsets = useRef({ membership: 0, orders: 0, menu: 0 });
   const [activeTab, setActiveTab] = useState<CustomerTab>('home');
   const [nutritionProduct, setNutritionProduct] = useState<MenuProduct | null>(null);
   const [lang, setLang] = useState<Lang>('tr');
@@ -492,17 +497,8 @@ export default function App() {
   };
   const selectCustomerTab = (tab: CustomerTab) => {
     setActiveTab(tab);
-    if (tab === 'profile') {
-      if (customerProfile) openCustomerProfile();
-      else openCustomerSignIn();
-      return;
-    }
-    if (tab === 'orders' && !customerProfile) {
-      openCustomerSignIn();
-      return;
-    }
-    const targetY = tab === 'home' ? 0 : tab === 'menu' ? tabOffsets.current.menu : tab === 'membership' ? tabOffsets.current.membership : tabOffsets.current.orders;
-    mainScrollRef.current?.scrollTo({ y: Math.max(0, targetY - 8), animated: true });
+    setShowPlans(false);
+    mainScrollRef.current?.scrollTo({ y: 0, animated: false });
   };
   const saveProfile = async () => {
     if (!profileName.trim()) { setProfileError(profileText.error); return; }
@@ -675,11 +671,12 @@ export default function App() {
       >
         {Platform.OS === 'web' && (customerPull.pullDistance > 0 || refreshing) ? <View style={[styles.pullIndicator, { height: refreshing ? 42 : Math.max(28, customerPull.pullDistance * 0.6) }]}><Text style={styles.pullIndicatorText}>{refreshing ? (lang === 'ar' ? 'جارٍ التحديث…' : lang === 'tr' ? 'Yenileniyor…' : 'Refreshing…') : customerPull.pullDistance >= 72 ? (lang === 'ar' ? 'أفلِت للتحديث' : lang === 'tr' ? 'Yenilemek için bırak' : 'Release to refresh') : (lang === 'ar' ? 'اسحب للتحديث' : lang === 'tr' ? 'Yenilemek için aşağı çek' : 'Pull down to refresh')}</Text></View> : null}
         <View style={styles.pageContent}>
-        <ImageBackground onLayout={(event) => { tabOffsets.current.menu = event.nativeEvent.layout.y; }} source={{ uri: heroImage }} imageStyle={styles.heroImage} style={[styles.hero, styles.centeredSection]}>
+        {activeTab === 'home' && <>
+        <ImageBackground source={{ uri: heroImage }} imageStyle={styles.heroImage} style={[styles.hero, styles.centeredSection]}>
           <View pointerEvents="none" style={styles.heroShade} />
           <View style={[styles.topline, isRtl && styles.rowRtl]}><Text style={styles.mark}>LA</Text><Text style={styles.brandSmall}>LEZZET-İ ÂLÂ BÖREK</Text>
             <View style={styles.languages}>{(['tr', 'ar', 'en'] as Lang[]).map((l) => <TouchableOpacity key={l} onPress={() => setLang(l)}><Text style={[styles.lang, lang === l && styles.langOn]}>{l.toUpperCase()}</Text></TouchableOpacity>)}</View>
-            <TouchableOpacity accessibilityRole="button" accessibilityLabel={profileText.title} style={styles.profileAvatarButton} onPress={() => customerProfile ? openCustomerProfile() : (setCustomerAccountMode('signin'), setCustomerPasswordMode('normal'), setCustomerError(''), setCustomerPromptHandled(true), setCustomerPrompt(true))}>
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel={profileText.title} style={styles.profileAvatarButton} onPress={() => selectCustomerTab('profile')}>
               {customerProfile?.avatarUrl ? <Image source={{ uri: customerProfile.avatarUrl }} style={styles.profileAvatar} /> : <Text style={styles.profileAvatarText}>{customerProfile?.name?.trim().charAt(0).toUpperCase() || '👤'}</Text>}
             </TouchableOpacity>
           </View>
@@ -688,8 +685,39 @@ export default function App() {
           <View style={[styles.heroBottom, isRtl && styles.rowRtl]}><Text style={styles.open}>●  OPEN TODAY</Text><Text style={styles.time}>08:00 — 21:00</Text></View>
         </ImageBackground>
 
-        {customerProfile ? <View style={[styles.customerAccountBar, isRtl && styles.rowRtl]}><Text style={[styles.customerGreeting, isRtl && styles.textRtl]}>{c.thanks}, {customerProfile.name}</Text></View> : <View style={[styles.guestAccountBar, styles.centeredSection, isRtl && styles.rowRtl]}><TouchableOpacity onPress={() => { setCustomerAccountMode('signin'); setCustomerPasswordMode('normal'); setCustomerError(''); setCustomerPromptHandled(true); setCustomerPrompt(true); }}><Text style={[styles.guestAccountLink, isRtl && styles.textRtl]}>{c.accountAccess}</Text></TouchableOpacity></View>}
-        <View onLayout={(event) => { tabOffsets.current.membership = event.nativeEvent.layout.y; }} style={[styles.membershipBox, styles.centeredSection]}>
+        {customerProfile ? <View style={[styles.customerAccountBar, isRtl && styles.rowRtl]}><Text style={[styles.customerGreeting, isRtl && styles.textRtl]}>{c.thanks}, {customerProfile.name}</Text></View> : <View style={[styles.guestAccountBar, styles.centeredSection, isRtl && styles.rowRtl]}><TouchableOpacity onPress={openCustomerSignIn}><Text style={[styles.guestAccountLink, isRtl && styles.textRtl]}>{c.accountAccess}</Text></TouchableOpacity></View>}
+        <View style={[styles.homeShortcuts, styles.centeredSection]}>
+          <TouchableOpacity style={styles.homeShortcut} onPress={() => selectCustomerTab('menu')}><Text style={[styles.homeShortcutTitle, isRtl && styles.textRtl]}>{customerPageCopy[lang].menu}</Text><Text style={[styles.homeShortcutHint, isRtl && styles.textRtl]}>{customerPageCopy[lang].menuShortcut}</Text><Text style={styles.homeShortcutArrow}>›</Text></TouchableOpacity>
+          <TouchableOpacity style={styles.homeShortcut} onPress={() => selectCustomerTab('membership')}><Text style={[styles.homeShortcutTitle, isRtl && styles.textRtl]}>{customerPageCopy[lang].membership}</Text><Text style={[styles.homeShortcutHint, isRtl && styles.textRtl]}>{customerPageCopy[lang].memberShortcut}</Text><Text style={styles.homeShortcutArrow}>›</Text></TouchableOpacity>
+        </View>
+        </>}
+
+        {activeTab !== 'home' && <View style={[styles.customerPageHeader, isRtl && styles.rowRtl]}><Text style={[styles.customerPageTitle, isRtl && styles.textRtl]}>{customerPageCopy[lang][activeTab]}</Text></View>}
+
+        {activeTab === 'profile' && <View style={styles.profilePage}>
+          {customerProfile ? <>
+            <View style={[styles.profileSummaryCard, isRtl && styles.rowRtl]}>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={profileText.photo} style={styles.profilePageAvatarButton} onPress={() => openCustomerProfile()}>
+                {customerProfile.avatarUrl ? <Image source={{ uri: customerProfile.avatarUrl }} style={styles.profilePageAvatar} /> : <Text style={styles.profilePageAvatarInitial}>{customerProfile.name.trim().charAt(0).toUpperCase() || '👤'}</Text>}
+              </TouchableOpacity>
+              <View style={styles.profileSummaryCopy}><Text style={[styles.profileSummaryName, isRtl && styles.textRtl]}>{customerProfile.name}</Text><Text style={[styles.profileSummaryEmail, isRtl && styles.textRtl]}>{customerProfile.email}</Text></View>
+            </View>
+            <View style={styles.accountPageCard}>
+              <Text style={[styles.accountPageSection, isRtl && styles.textRtl]}>{customerPageCopy[lang].account}</Text>
+              <TouchableOpacity style={[styles.accountPageRow, isRtl && styles.rowRtl]} onPress={() => selectCustomerTab('orders')}><Text style={[styles.accountPageRowText, isRtl && styles.textRtl]}>{customerPageCopy[lang].history}</Text><Text style={styles.accountPageChevron}>›</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.accountPageRow, isRtl && styles.rowRtl]} onPress={() => selectCustomerTab('membership')}><Text style={[styles.accountPageRowText, isRtl && styles.textRtl]}>{customerPageCopy[lang].membership}</Text><Text style={styles.accountPageChevron}>›</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.accountPageRow, isRtl && styles.rowRtl]} onPress={openCustomerProfile}><Text style={[styles.accountPageRowText, isRtl && styles.textRtl]}>{customerPageCopy[lang].settings}</Text><Text style={styles.accountPageChevron}>›</Text></TouchableOpacity>
+            </View>
+            <View style={styles.accountPageCard}>
+              <Text style={[styles.accountPageSection, isRtl && styles.textRtl]}>{customerPageCopy[lang].actions}</Text>
+              <TouchableOpacity style={[styles.accountPageRow, isRtl && styles.rowRtl]} onPress={() => void signOutCustomer(true)}><Text style={[styles.accountPageRowText, isRtl && styles.textRtl]}>{profileText.switchAccount}</Text><Text style={styles.accountPageChevron}>›</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.accountPageRow, isRtl && styles.rowRtl]} onPress={() => void signOutCustomer(false)}><Text style={[styles.accountPageRowText, isRtl && styles.textRtl]}>{profileText.signOut}</Text><Text style={styles.accountPageChevron}>›</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.accountPageRow, styles.accountPageDeleteRow, isRtl && styles.rowRtl]} onPress={() => { setDeleteCustomerError(''); setDeleteConfirmVisible(true); }}><Text style={[styles.accountPageRowText, styles.accountPageDeleteText, isRtl && styles.textRtl]}>{profileText.deleteAccount}</Text><Text style={[styles.accountPageChevron, styles.accountPageDeleteText]}>›</Text></TouchableOpacity>
+            </View>
+          </> : <View style={styles.accountPageCard}><Text style={[styles.explain, isRtl && styles.textRtl]}>{customerPageCopy[lang].profileHint}</Text><TouchableOpacity style={styles.customerSave} onPress={openCustomerSignIn}><Text style={styles.customerSaveText}>{customerPageCopy[lang].signIn}</Text></TouchableOpacity></View>}
+        </View>}
+
+        {activeTab === 'membership' && <View style={[styles.membershipBox, styles.centeredSection]}>
           <Text style={[styles.section, isRtl && styles.textRtl]}>{t.membership}</Text>
           {customerMembership?.status === 'active' ? <>
             <Text style={[styles.explain, isRtl && styles.textRtl]}>{t.activeMembership}: {customerMembership.planId === 'weekly' ? t.weekly : t.monthly}</Text>
@@ -732,9 +760,9 @@ export default function App() {
             {selectedPlan && <TouchableOpacity style={styles.subscribeButton} onPress={openCheckout}><Text style={styles.subscribeButtonText}>{t.checkoutCta}</Text></TouchableOpacity>}
             <TouchableOpacity style={styles.skipButton} onPress={() => { setSelectedPlan(null); setShowPlans(false); }}><Text style={[styles.skipText, isRtl && styles.textRtl]}>{t.noSubscribe}</Text></TouchableOpacity>
           </>}
-        </View>
+        </View>}
 
-        {customerProfile && <View onLayout={(event) => { tabOffsets.current.orders = event.nativeEvent.layout.y; }} style={[styles.membershipBox, styles.centeredSection]}>
+        {activeTab === 'orders' && customerProfile && <View style={[styles.membershipBox, styles.centeredSection]}>
           <Text style={[styles.section, isRtl && styles.textRtl]}>{orderHistoryCopy[lang].title}</Text>
           {customerOrdersStatus === 'loading' && <Text style={[styles.explain, isRtl && styles.textRtl]}>{orderHistoryCopy[lang].loading}</Text>}
           {customerOrdersStatus === 'error' && <Text style={[styles.customerError, isRtl && styles.textRtl]}>{orderHistoryCopy[lang].error}</Text>}
@@ -762,7 +790,10 @@ export default function App() {
           })}
         </View>}
 
-        <View onLayout={(event) => { tabOffsets.current.menu = event.nativeEvent.layout.y; }} style={[styles.orderRow, styles.centeredSection, isRtl && styles.rowRtl]}><Text style={[styles.section, isRtl && styles.textRtl]}>{t.menu}</Text><View style={[styles.modeToggle, isRtl && styles.rowRtl]}>{(['pickup', 'delivery'] as const).map((m) => <TouchableOpacity key={m} onPress={() => setMode(m)} style={[styles.modeButton, mode === m && styles.modeActive]}><Text style={[styles.modeText, mode === m && styles.modeTextActive, isRtl && styles.textRtl]}>{t[m]}</Text></TouchableOpacity>)}</View></View>
+        {activeTab === 'orders' && !customerProfile && <View style={[styles.membershipBox, styles.centeredSection]}><Text style={[styles.explain, isRtl && styles.textRtl]}>{customerPageCopy[lang].signInHint}</Text><TouchableOpacity style={styles.customerSave} onPress={openCustomerSignIn}><Text style={styles.customerSaveText}>{customerPageCopy[lang].signIn}</Text></TouchableOpacity></View>}
+
+        {activeTab === 'menu' && <>
+        <View style={[styles.orderRow, styles.centeredSection, isRtl && styles.rowRtl]}><Text style={[styles.section, isRtl && styles.textRtl]}>{t.menu}</Text><View style={[styles.modeToggle, isRtl && styles.rowRtl]}>{(['pickup', 'delivery'] as const).map((m) => <TouchableOpacity key={m} onPress={() => setMode(m)} style={[styles.modeButton, mode === m && styles.modeActive]}><Text style={[styles.modeText, mode === m && styles.modeTextActive, isRtl && styles.textRtl]}>{t[m]}</Text></TouchableOpacity>)}</View></View>
         {menuStatus === 'loading' && <Text style={[styles.menuState, isRtl && styles.textRtl]}>{t.menuLoading}</Text>}
         {menuStatus === 'error' && <View style={styles.menuStateBox}><Text style={[styles.menuState, isRtl && styles.textRtl]}>{t.menuError}</Text><TouchableOpacity onPress={() => void loadProducts()}><Text style={styles.menuRetry}>{t.retry}</Text></TouchableOpacity></View>}
         {menuStatus === 'empty' && <Text style={[styles.menuState, isRtl && styles.textRtl]}>{t.menuEmpty}</Text>}
@@ -781,9 +812,10 @@ export default function App() {
           </View>)}</View>
         </View>)}
         <View style={[styles.address, styles.centeredSection]}><Text style={styles.addressTitle}>LEZZET-İ ÂLÂ BÖREK</Text><Text style={[styles.addressText, isRtl && styles.textRtl]}>{t.address}</Text><Text style={[styles.addressText, isRtl && styles.textRtl]}>WhatsApp · 0539 129 99 54</Text><TouchableOpacity style={styles.adminLink} onPress={() => setShopAdminVisible(true)}><Text style={styles.adminLinkText}>{lang === 'ar' ? 'إدارة المحل' : lang === 'tr' ? 'Mağaza yönetimi' : 'Shop management'}</Text></TouchableOpacity></View>
+        </>}
         </View>
       </ScrollView>
-      {count > 0 && <TouchableOpacity style={[styles.cartBar, styles.cartBarFrame, styles.cartBarAboveTabs, isRtl && styles.rowRtl]} onPress={openCheckout}><Text style={[styles.cartLabel, isRtl && styles.textRtl]}>{count} {t.items} · {mode === 'pickup' ? t.pickup : t.delivery}</Text><View style={styles.checkoutButton}><Text style={styles.checkoutButtonText}>{t.checkoutCta}</Text></View></TouchableOpacity>}
+      {count > 0 && activeTab === 'menu' && <TouchableOpacity style={[styles.cartBar, styles.cartBarFrame, styles.cartBarAboveTabs, isRtl && styles.rowRtl]} onPress={openCheckout}><Text style={[styles.cartLabel, isRtl && styles.textRtl]}>{count} {t.items} · {mode === 'pickup' ? t.pickup : t.delivery}</Text><View style={styles.checkoutButton}><Text style={styles.checkoutButtonText}>{t.checkoutCta}</Text></View></TouchableOpacity>}
       {!checkout && <CustomerTabBar activeTab={activeTab} lang={lang} avatarUrl={customerProfile?.avatarUrl ?? null} onSelect={selectCustomerTab} />}
       {checkout && <View style={styles.checkoutOverlay}><ScrollView style={[styles.checkoutCard, styles.checkoutCardFrame]} contentContainerStyle={styles.checkoutContent}><TouchableOpacity onPress={() => setCheckout(false)}><Text style={[styles.back, isRtl && styles.textRtl]}>{'‹  '}{t.back}</Text></TouchableOpacity><Text style={[styles.checkoutTitle, isRtl && styles.textRtl]}>{t.checkout}</Text><Text style={[styles.checkoutMode, isRtl && styles.textRtl]}>{mode === 'pickup' ? t.pickup : t.delivery}</Text>
         {orderId ? <View style={styles.orderConfirmation}><Text style={[styles.orderSuccess, isRtl && styles.textRtl]}>{orderLiveMessage}</Text><Text style={styles.orderNumber}>{t.orderNumber}: {orderId.slice(0, 8).toUpperCase()}</Text><Text style={styles.orderNumber}>{t.amountDueAtShop}: {orderDueAtShop.toLocaleString()} TL</Text></View> : <>
@@ -883,12 +915,6 @@ export default function App() {
             <Text style={[styles.profileSectionTitle, isRtl && styles.textRtl]}>{profileText.password}</Text>
             <TextInput style={[styles.customerInput, isRtl && styles.textRtl]} value={profilePassword} onChangeText={setProfilePassword} placeholder={profileText.newPassword} secureTextEntry autoCapitalize="none" />
             <TouchableOpacity disabled={savingProfilePassword || profilePassword.length < 6} style={[styles.customerSave, (savingProfilePassword || profilePassword.length < 6) && styles.customerSaveDisabled]} onPress={() => void saveProfilePassword()}><Text style={styles.customerSaveText}>{savingProfilePassword ? '…' : profileText.updatePassword}</Text></TouchableOpacity>
-            <View style={styles.profileAccountActions}>
-              <TouchableOpacity accessibilityRole="button" style={[styles.profileAccountButton, styles.profileSwitchButton]} onPress={() => void signOutCustomer(true)}><Text style={styles.profileSwitchText}>{profileText.switchAccount}</Text></TouchableOpacity>
-              <TouchableOpacity accessibilityRole="button" style={[styles.profileAccountButton, styles.profileLogoutButton]} onPress={() => void signOutCustomer(false)}><Text style={styles.profileLogoutText}>{profileText.signOut}</Text></TouchableOpacity>
-              <TouchableOpacity accessibilityRole="button" style={[styles.profileAccountButton, styles.profileDeleteButton]} onPress={() => { setProfileVisible(false); setDeleteCustomerError(''); setDeleteConfirmVisible(true); }}><Text style={styles.profileDeleteText}>{profileText.deleteAccount}</Text></TouchableOpacity>
-              <TouchableOpacity accessibilityRole="button" style={[styles.profileAccountButton, styles.profileCloseButton]} onPress={() => setProfileVisible(false)}><Text style={styles.profileCloseText}>{profileText.cancel}</Text></TouchableOpacity>
-            </View>
           </ScrollView>
         </View>
       </Modal>
@@ -934,6 +960,9 @@ const styles = StyleSheet.create({
   topline: { flexDirection: 'row', alignItems: 'center', gap: 9 }, mark: { color: '#29232b', backgroundColor: '#d9c18c', width: 34, height: 34, textAlign: 'center', textAlignVertical: 'center', borderRadius: 17, fontWeight: '800' },
   brandSmall: { color: '#e5d7b6', fontSize: 10, fontWeight: '700', letterSpacing: 1.2, flex: 1 }, languages: { flexDirection: 'row', gap: 5 }, lang: { color: '#a9a2a3', paddingHorizontal: 5, paddingVertical: 6, fontSize: 10, fontWeight: '700' }, langOn: { color: '#29232b', backgroundColor: '#d9c18c', borderRadius: 5, overflow: 'hidden' }, profileAvatarButton: { width: 36, height: 36, borderRadius: 18, backgroundColor: '#d9c18c', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderWidth: 1, borderColor: '#f0d99c' }, profileAvatar: { width: '100%', height: '100%', borderRadius: 18 }, profileAvatarText: { color: '#29232b', fontSize: 16, fontWeight: '800' },
   title: { color: '#fff0d6', fontSize: 42, fontWeight: '900', letterSpacing: -1.2, marginTop: 38, lineHeight: 44, maxWidth: 320 }, tagline: { color: '#e0d5c6', marginTop: 10, fontSize: 14 }, heroBottom: { marginTop: 25, flexDirection: 'row', justifyContent: 'space-between' }, open: { color: '#e7a36f', fontSize: 10, fontWeight: '800', letterSpacing: 1 }, time: { color: '#e0d5c6', fontSize: 11 },
+  homeShortcuts: { gap: 10, marginTop: 14 }, homeShortcut: { minHeight: 76, position: 'relative', justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 12, paddingRight: 45, borderRadius: 16, borderWidth: 1, borderColor: '#393234', backgroundColor: '#1d1b1c' }, homeShortcutTitle: { color: '#f1e4d4', fontSize: 15, fontWeight: '800' }, homeShortcutHint: { color: '#bdb0a6', fontSize: 11, marginTop: 5 }, homeShortcutArrow: { position: 'absolute', right: 16, top: 20, color: '#d8b28e', fontSize: 27, fontWeight: '600' },
+  customerPageHeader: { minHeight: 68, marginHorizontal: 16, marginTop: 10, marginBottom: 8, paddingHorizontal: 18, borderRadius: 16, backgroundColor: '#1d1b1c', borderWidth: 1, borderColor: '#393234', justifyContent: 'center' }, customerPageTitle: { color: '#f1e4d4', fontSize: 22, fontWeight: '800' },
+  profilePage: { width: '100%', maxWidth: 720, alignSelf: 'center', paddingHorizontal: 16, gap: 12 }, profileSummaryCard: { minHeight: 92, flexDirection: 'row', alignItems: 'center', gap: 13, padding: 15, borderRadius: 16, borderWidth: 1, borderColor: '#393234', backgroundColor: '#1d1b1c' }, profilePageAvatarButton: { width: 58, height: 58, borderRadius: 29, backgroundColor: '#d9c18c', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }, profilePageAvatar: { width: '100%', height: '100%', borderRadius: 29 }, profilePageAvatarInitial: { color: '#29232b', fontSize: 25, fontWeight: '800' }, profileSummaryCopy: { flex: 1, gap: 5 }, profileSummaryName: { color: '#f1e4d4', fontSize: 17, fontWeight: '800' }, profileSummaryEmail: { color: '#bdb0a6', fontSize: 12 }, accountPageCard: { paddingHorizontal: 15, paddingTop: 13, paddingBottom: 4, borderRadius: 16, borderWidth: 1, borderColor: '#393234', backgroundColor: '#1d1b1c' }, accountPageSection: { color: '#d8b28e', fontSize: 12, fontWeight: '800', marginBottom: 4 }, accountPageRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderTopWidth: 1, borderTopColor: '#393234' }, accountPageRowText: { flex: 1, color: '#f1e4d4', fontSize: 13, fontWeight: '700' }, accountPageChevron: { color: '#bdb0a6', fontSize: 22, lineHeight: 24 }, accountPageDeleteRow: { marginTop: 3 }, accountPageDeleteText: { color: '#e28c7f' },
   section: { color: '#f4eadb', fontSize: 22, fontWeight: '800', marginTop: 12, marginBottom: 8 }, explain: { color: '#bbb0a6', fontSize: 12, lineHeight: 18 }, plans: { flexDirection: 'row', gap: 12, marginTop: 15 }, plan: { flex: 1, borderRadius: 15, backgroundColor: '#282526', padding: 16, borderWidth: 1, borderColor: '#454042' }, planDark: { backgroundColor: '#77462e', borderColor: '#77462e' }, planSelected: { borderWidth: 2, borderColor: '#d1844f' }, planName: { color: '#c5b7a9', fontSize: 12, fontWeight: '700' }, price: { color: '#f6eadb', fontSize: 23, fontWeight: '800', marginTop: 7 }, currency: { fontSize: 13 }, planFoot: { color: '#baa998', fontSize: 9, marginTop: 7, letterSpacing: 0.5 }, light: { color: '#fff0df' }, renewal: { marginTop: 15, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }, renewalTitle: { color: '#d5c4b5', fontSize: 12, fontWeight: '700', marginTop: 18, marginBottom: 8 },
   orderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 14, marginHorizontal: 18 }, modeToggle: { flexDirection: 'row', backgroundColor: '#292627', padding: 3, borderRadius: 9, marginTop: 10 }, modeButton: { paddingHorizontal: 9, paddingVertical: 7, borderRadius: 7 }, modeActive: { backgroundColor: '#b86b3c' }, modeText: { color: '#c0b5ac', fontSize: 10, fontWeight: '700' }, modeTextActive: { color: '#fff1df' },
   menuStateBox: { alignItems: 'center', paddingVertical: 28 }, menuState: { color: '#bdb2a9', fontSize: 13, textAlign: 'center', paddingVertical: 20 }, menuRetry: { color: '#d69a6b', textDecorationLine: 'underline', fontSize: 13, fontWeight: '700', padding: 10 },
