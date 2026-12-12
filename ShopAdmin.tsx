@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Modal, Platform, RefreshControl, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from './lib/supabase';
@@ -9,7 +10,7 @@ import { getProductImage } from './lib/productImages';
 import { usePullToRefresh } from './lib/usePullToRefresh';
 import {
   createShopProduct, fetchShopAdminRole, fetchShopMemberships, fetchShopOrders, fetchShopPlans, fetchShopProducts, fetchShopStaff, manageShopStaff,
-  signInShopAdmin, signOutShopAdmin, updateShopMembership, updateShopOrder,
+  getShopAdminAuthRedirectUrl, signInShopAdmin, signOutShopAdmin, updateShopMembership, updateShopOrder,
   updateShopPlan, updateShopProduct, uploadShopProductImage, fetchShopSalesSummary, fetchShopMembershipSummary,
   type ShopSalesSummary, type ShopMembershipSummary, type ShopMembership, type ShopOrder,
   type ShopPlan, type ShopProduct, type ShopAdminRole, type ShopStaffMember,
@@ -110,7 +111,7 @@ const membershipUiCopy = {
   en: { all: 'All', weekly: 'Weekly', monthly: 'Monthly', search: 'Search members', invoices: 'Customer invoices', openInvoices: 'View invoices and details', back: 'Back to members', cancel: 'Cancel membership', chooseCancel: 'Choose the customer whose membership to cancel', confirmTitle: 'Cancel this membership?', confirmBody: 'This will cancel the selected customer’s membership.', confirm: 'Yes, cancel membership', cancelBack: 'Go back', noMatch: 'No matching members.' },
 } as const;
 
-export default function ShopAdmin({ visible, onClose, lang }: { visible: boolean; onClose: () => void; lang: Lang }) {
+export default function ShopAdmin({ visible, onClose, lang, passwordSetup = false, onPasswordSetupComplete }: { visible: boolean; onClose: () => void; lang: Lang; passwordSetup?: boolean; onPasswordSetupComplete?: () => void }) {
   const { width: windowWidth } = useWindowDimensions();
   const t = copy[lang];
   const nutritionText = nutritionAdminCopy[lang];
@@ -168,6 +169,14 @@ export default function ShopAdmin({ visible, onClose, lang }: { visible: boolean
     });
     return () => { alive = false; data.subscription.unsubscribe(); };
   }, []);
+
+  useEffect(() => {
+    if (visible && passwordSetup) {
+      setRecoveryMode(true);
+      setError('');
+      setSaved('');
+    }
+  }, [visible, passwordSetup]);
 
   const loadData = useCallback(async (silent = false) => {
     if (!user) return;
@@ -256,8 +265,8 @@ export default function ShopAdmin({ visible, onClose, lang }: { visible: boolean
     if (!supabase) { setError(t.error); return; }
     setBusy(true); setError(''); setSaved('');
     try {
-      const redirectTo = typeof window !== 'undefined' ? window.location?.origin : undefined;
-      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), redirectTo ? { redirectTo } : undefined);
+      const redirectTo = getShopAdminAuthRedirectUrl('staff-password-recovery');
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo });
       if (resetError) throw resetError;
       setSaved(t.resetSent);
     } catch { setError(t.resetError); }
@@ -272,6 +281,7 @@ export default function ShopAdmin({ visible, onClose, lang }: { visible: boolean
       if (updateError) throw updateError;
       setRecoveryMode(false); setNewPassword(''); setPassword(''); setUser(data.user);
       setSaved(t.passwordChanged);
+      onPasswordSetupComplete?.();
     } catch (e) {
       setError(e instanceof Error ? e.message : t.error);
     } finally { setBusy(false); }
@@ -497,13 +507,15 @@ export default function ShopAdmin({ visible, onClose, lang }: { visible: boolean
   }), [lang]);
 
   return <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
-    <View style={styles.safe}>
+    <SafeAreaProvider>
+    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <View style={[styles.header, isRtl && styles.rtl]}>
         <Text style={[styles.heading, isRtl && styles.textRtl]}>{t.title}</Text>
         <TouchableOpacity style={styles.headerActionButton} onPress={onClose}><Text style={styles.headerAction}>{t.close}</Text></TouchableOpacity>
       </View>
       {recoveryMode ? <ScrollView style={styles.scroll} contentContainerStyle={styles.login} keyboardShouldPersistTaps="handled">
         <Text style={styles.loginTitle}>{t.resetTitle}</Text>
+        <Text style={styles.fieldLabel}>{t.newPassword}</Text>
         <TextInput style={styles.input} value={newPassword} onChangeText={setNewPassword} placeholder={t.newPassword} secureTextEntry autoCapitalize="none" />
         {error ? <Text style={styles.error}>{error}</Text> : null}
         <TouchableOpacity disabled={busy || newPassword.length < 6} style={[styles.primary, busy && styles.disabled]} onPress={() => void updateRecoveredPassword()}>
@@ -511,7 +523,9 @@ export default function ShopAdmin({ visible, onClose, lang }: { visible: boolean
         </TouchableOpacity>
       </ScrollView> : !user ? <ScrollView style={styles.scroll} contentContainerStyle={styles.login} keyboardShouldPersistTaps="handled">
         <Text style={styles.loginTitle}>{t.signIn}</Text>
+        <Text style={styles.fieldLabel}>{t.email}</Text>
         <TextInput style={styles.input} value={email} onChangeText={setEmail} placeholder={t.email} autoCapitalize="none" keyboardType="email-address" />
+        <Text style={styles.fieldLabel}>{t.password}</Text>
         <TextInput style={styles.input} value={password} onChangeText={setPassword} placeholder={t.password} secureTextEntry autoCapitalize="none" />
         <Text style={[styles.help, isRtl && styles.textRtl]}>{t.authRequired}</Text>
         {error ? <Text style={styles.error}>{error}</Text> : null}
@@ -800,7 +814,8 @@ export default function ShopAdmin({ visible, onClose, lang }: { visible: boolean
           </View>
         </View>}
       </>}
-    </View>
+    </SafeAreaView>
+    </SafeAreaProvider>
   </Modal>;
 }
 
@@ -810,7 +825,7 @@ const styles = StyleSheet.create({
   header: { width: '96%', maxWidth: 880, alignSelf: 'center', minHeight: 56, marginTop: 8, paddingHorizontal: 14, borderRadius: 14, backgroundColor: '#29232b', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   heading: { color: '#f5eddb', fontSize: 19, fontWeight: '800', flexShrink: 1 }, headerActionButton: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 }, headerAction: { color: '#d9c18c', fontSize: 12, fontWeight: '800' },
   rtl: { flexDirection: 'row-reverse' }, textRtl: { textAlign: 'right', writingDirection: 'rtl' },
-  login: { flexGrow: 1, width: '96%', maxWidth: 480, alignSelf: 'center', justifyContent: 'center', padding: 20 }, loginTitle: { color: '#29232b', fontSize: 22, fontWeight: '800', marginBottom: 15 },
+  login: { flexGrow: 1, width: '96%', maxWidth: 480, alignSelf: 'center', justifyContent: 'center', padding: 20 }, loginTitle: { color: '#29232b', fontSize: 22, fontWeight: '800', marginBottom: 15 }, fieldLabel: { color: '#514943', fontSize: 13, fontWeight: '800', marginTop: 5, marginBottom: 2 },
   input: { minHeight: 44, backgroundColor: '#fffdf8', borderWidth: 1, borderColor: '#e5ddd1', borderRadius: 10, paddingHorizontal: 12, marginTop: 9, color: '#322d2c', fontSize: 14 },
   textLink: { alignSelf: 'flex-start', paddingHorizontal: 3, paddingVertical: 12 },
   help: { color: '#766f6b', fontSize: 12, lineHeight: 18, marginTop: 12 }, error: { color: '#a34236', fontSize: 12, marginVertical: 10, lineHeight: 18 }, saved: { color: '#46724d', fontSize: 12, fontWeight: '700', marginVertical: 7 },

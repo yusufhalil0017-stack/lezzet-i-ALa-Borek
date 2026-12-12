@@ -1,3 +1,5 @@
+import * as Linking from 'expo-linking';
+import { Platform } from 'react-native';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 import { emptyNutritionFacts, normalizeNutritionFacts, type NutritionFacts } from './nutrition';
@@ -85,6 +87,18 @@ export async function signInShopAdmin(email: string, password: string): Promise<
     throw new Error('SHOP_ADMIN_REQUIRED');
   }
   return data.user;
+}
+
+export function getShopAdminAuthRedirectUrl(flow: 'staff-invite' | 'staff-password-recovery'): string {
+  let redirect: URL;
+  if (Platform.OS === 'web' && typeof window !== 'undefined') {
+    const publicOrigin = process.env.EXPO_PUBLIC_WEB_APP_URL?.trim() || window.location.origin;
+    redirect = new URL('/', publicOrigin);
+  } else {
+    redirect = new URL(Linking.createURL('auth/callback'));
+  }
+  redirect.searchParams.set('flow', flow);
+  return redirect.toString();
 }
 
 /** Complete a Supabase staff invitation in the app's separate staff auth session. */

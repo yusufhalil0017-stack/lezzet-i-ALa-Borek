@@ -161,6 +161,7 @@ function AppContent() {
   const [orderDueAtShop, setOrderDueAtShop] = useState(0);
   const [memberOrderMethod, setMemberOrderMethod] = useState<'subscription' | 'cash' | null>(null);
   const [shopAdminVisible, setShopAdminVisible] = useState(false);
+  const [shopAdminPasswordSetup, setShopAdminPasswordSetup] = useState(false);
   const isRtl = lang === 'ar';
   const t = words[lang];
   const c = customerWords[lang];
@@ -280,14 +281,17 @@ function AppContent() {
       if (!url.includes('auth/callback') && !url.includes('code=') && !url.includes('access_token=')) return;
       if (handledAuthUrls.has(url)) return;
       handledAuthUrls.add(url);
-      let isStaffInvitation = false;
-      try { isStaffInvitation = new URL(url).searchParams.get('flow') === 'staff-invite'; } catch { /* malformed callback is reported below */ }
-      if (isStaffInvitation) {
+      let isStaffPasswordFlow = false;
+      try {
+        const flow = new URL(url).searchParams.get('flow');
+        isStaffPasswordFlow = flow === 'staff-invite' || flow === 'staff-password-recovery';
+      } catch { /* malformed callback is reported below */ }
+      if (isStaffPasswordFlow) {
         try {
           await finishShopAdminAuthCallback(url);
-          if (alive) setShopAdminVisible(true);
+          if (alive) { setShopAdminPasswordSetup(true); setShopAdminVisible(true); }
         } catch {
-          if (alive) setShopAdminVisible(true);
+          if (alive) { setShopAdminPasswordSetup(false); setShopAdminVisible(true); }
         } finally {
           if (Platform.OS === 'web' && typeof window !== 'undefined') {
             window.history.replaceState({}, document.title, window.location.pathname);
@@ -1086,7 +1090,7 @@ function AppContent() {
           </ScrollView>
         </View>
       </Modal>
-      <ShopAdmin visible={shopAdminVisible} onClose={() => setShopAdminVisible(false)} lang={lang} />
+      <ShopAdmin visible={shopAdminVisible} onClose={() => setShopAdminVisible(false)} lang={lang} passwordSetup={shopAdminPasswordSetup} onPasswordSetupComplete={() => setShopAdminPasswordSetup(false)} />
     </SafeAreaView>
   );
 }
