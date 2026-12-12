@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Image, Modal, Platform, RefreshControl, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Alert, Image, Modal, Platform, RefreshControl, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from './lib/supabase';
@@ -8,15 +8,15 @@ import { emptyNutritionFacts, nutritionFields } from './lib/nutrition';
 import { getProductImage } from './lib/productImages';
 import { usePullToRefresh } from './lib/usePullToRefresh';
 import {
-  createShopProduct, fetchShopMemberships, fetchShopOrders, fetchShopPlans, fetchShopProducts,
+  createShopProduct, fetchShopAdminRole, fetchShopMemberships, fetchShopOrders, fetchShopPlans, fetchShopProducts, fetchShopStaff, manageShopStaff,
   signInShopAdmin, signOutShopAdmin, updateShopMembership, updateShopOrder,
   updateShopPlan, updateShopProduct, uploadShopProductImage, fetchShopSalesSummary, fetchShopMembershipSummary,
   type ShopSalesSummary, type ShopMembershipSummary, type ShopMembership, type ShopOrder,
-  type ShopPlan, type ShopProduct,
+  type ShopPlan, type ShopProduct, type ShopAdminRole, type ShopStaffMember,
 } from './lib/shopAdmin';
 
 type Lang = 'tr' | 'ar' | 'en';
-type Tab = 'home' | 'orders' | 'revenue' | 'products' | 'memberships' | 'customerHistory' | 'plans';
+type Tab = 'home' | 'orders' | 'revenue' | 'products' | 'memberships' | 'customerHistory' | 'plans' | 'staff';
 
 const copy = {
   tr: {
@@ -30,13 +30,14 @@ const copy = {
     active: 'Yayında', inactive: 'Gizli', category: 'Kategori', bakery: 'Fırın', dessert: 'Tatlı', drinks: 'İçecek',
     cancelMembership: 'Üyeliği iptal et', pending: 'Ödeme bekliyor', status: 'Durum', pickup: 'Gel-al', delivery: 'Teslimat',
     address: 'Adres', items: 'Ürünler', customer: 'Müşteri', orderNo: 'Sipariş', expires: 'Bitiş', weekly: 'Haftalık', monthly: 'Aylık',
-    authRequired: 'Personel hesabı Supabase Auth bölümünde oluşturulmalı ve mağaza yöneticisi olarak yetkilendirilmelidir.',
+    authRequired: 'Yeni personeli eklemek için İşletme sahibi veya Yönetici hesabıyla giriş yapın.',
     forgotPassword: 'Şifrenizi mi unuttunuz?', resetTitle: 'Personel şifresini sıfırla', sendReset: 'Sıfırlama e-postası gönder', newPassword: 'Yeni şifre',
     resetSent: 'Bu e-posta bir hesaba aitse şifre sıfırlama bağlantısı gönderildi.', passwordChanged: 'Şifre güncellendi. Yeni şifrenizle giriş yapın.',
     backToSignIn: 'Girişe dön', invalidCredentials: 'E-posta veya şifre yanlış. Henüz şifre belirlemediyseniz şifremi unuttum seçeneğini kullanın.',
     emailNotConfirmed: 'Bu e-posta henüz doğrulanmadı. Önce Supabase davet e-postasının en yenisini açın.', resetError: 'Sıfırlama e-postası gönderilemedi. E-postayı kontrol edip tekrar deneyin.',
     salesSummary: 'Gelir özeti', todayRevenue: 'Bugün', yesterdayRevenue: 'Dün', weekRevenue: 'Bu hafta', monthRevenue: 'Bu ay', salesNote: 'Yalnızca mağazada alındığı onaylanan ödemeler · Mağaza saati (İstanbul)',
     home: 'Personel paneli', back: 'Geri', chooseSection: 'Yönetmek istediğiniz bölümü seçin', revenue: 'Gelir ve kasa', ordersDetail: 'Gelen siparişleri inceleyin, ödeme ve hazırlık durumunu yönetin', revenueDetail: 'Bugün, dün, bu hafta ve bu ay tahsil edilen tutarlar', productsDetail: 'Ürün adlarını, fiyatları ve görünürlüğü düzenleyin', membershipsDetail: 'Her üyeyi, bakiyesini ve faturalarını inceleyin', customerHistory: 'Müşteri sipariş geçmişi', customerHistoryDetail: 'Üye olmayan müşterilerin faturalarını ve ödeme yöntemlerini inceleyin', plansDetail: 'Haftalık ve aylık paket fiyatlarını düzenleyin', newOrders: 'Yeni sipariş',
+    staff: 'Personel erişimi', staffDetail: 'Personel hesapları ekleyin ve mağaza erişimini yönetin', staffEmail: 'Personelin e-posta adresi', addStaff: 'Personel davet et', addManager: 'Yönetici davet et', roleOwner: 'İşletme sahibi', roleManager: 'Yönetici', roleStaff: 'Personel', removeStaff: 'Erişimi kaldır', removeStaffConfirm: 'Bu kişinin mağaza yönetimi erişimi hemen kaldırılacak. Auth/müşteri hesabı silinmez.', staffInvited: 'Davet gönderildi. Personelden e-postasını kontrol etmesini isteyin.', staffAdded: 'Personel erişimi eklendi.', staffRemoved: 'Mağaza erişimi kaldırıldı.', noStaff: 'Personel hesabı yok.', staffExists: 'Bu hesap zaten personel erişimine sahip.', ownerProtected: 'İşletme sahibinin erişimi buradan kaldırılamaz.',
     membershipSummary: 'Üyelik özeti', totalMemberships: 'Toplam kayıt', activeMembershipCount: 'Aktif', pendingMembershipCount: 'Ödeme bekliyor', otherMembershipCount: 'Tamamlanmış veya iptal edilmiş', startedAt: 'Başlangıç', requestedAt: 'Talep tarihi',
   },
   ar: {
@@ -50,13 +51,14 @@ const copy = {
     active: 'ظاهر للعملاء', inactive: 'مخفي', category: 'القسم', bakery: 'مخبوزات', dessert: 'حلويات', drinks: 'مشروبات',
     cancelMembership: 'إلغاء الاشتراك', pending: 'بانتظار الدفع', status: 'الحالة', pickup: 'استلام', delivery: 'توصيل',
     address: 'العنوان', items: 'المنتجات', customer: 'العميل', orderNo: 'الطلب', expires: 'ينتهي', weekly: 'أسبوعي', monthly: 'شهري',
-    authRequired: 'أنشئ حساب الموظف من قسم المصادقة في Supabase ثم امنحه صلاحية إدارة المحل.',
+    authRequired: 'لإضافة الموظفين، سجّل الدخول بحساب المالك أو المدير ثم افتح إدارة الموظفين.',
     forgotPassword: 'نسيت كلمة المرور؟', resetTitle: 'إعادة تعيين كلمة مرور الموظف', sendReset: 'إرسال رابط التعيين', newPassword: 'كلمة المرور الجديدة',
     resetSent: 'إذا كان لهذا البريد حساب، فقد أُرسل إليه رابط إعادة تعيين كلمة المرور.', passwordChanged: 'تم تحديث كلمة المرور. سجّل الدخول بها الآن.',
     backToSignIn: 'العودة لتسجيل الدخول', invalidCredentials: 'البريد أو كلمة المرور غير صحيحين. إذا لم تعيّن كلمة مرور، استخدم «نسيت كلمة المرور؟».',
     emailNotConfirmed: 'لم يتم تأكيد هذا البريد بعد. افتح أحدث رسالة دعوة من Supabase أولًا.', resetError: 'تعذر إرسال رابط التعيين. تحقق من البريد وحاول مجددًا.',
     salesSummary: 'ملخص الإيرادات', todayRevenue: 'إيراد اليوم', yesterdayRevenue: 'إيراد أمس', weekRevenue: 'إيراد هذا الأسبوع', monthRevenue: 'إيراد هذا الشهر', salesNote: 'يشمل فقط المبالغ التي أكد الموظف استلامها في المحل · توقيت المحل (إسطنبول)',
     home: 'لوحة الموظف الرئيسية', back: 'رجوع', chooseSection: 'اختر القسم الذي تريد إدارته', revenue: 'الإيرادات والصندوق', ordersDetail: 'راجع الطلبات الواردة وأكد الدفع وتابع التحضير', revenueDetail: 'المبالغ المقبوضة اليوم وأمس وهذا الأسبوع وهذا الشهر', productsDetail: 'عدّل أسماء المنتجات وأسعارها وظهورها للعملاء', membershipsDetail: 'راجع المشتركين والرصيد والفواتير حسب كل عميل', customerHistory: 'سجل طلبات العملاء', customerHistoryDetail: 'افتح ملف كل عميل عادي وراجع فواتيره وطرق الدفع', plansDetail: 'عدّل أسعار الباقات الأسبوعية والشهرية', newOrders: 'طلبات جديدة',
+    staff: 'إدارة الموظفين', staffDetail: 'أضف حسابات الموظفين وأدر صلاحيات دخولهم للمحل', staffEmail: 'البريد الإلكتروني للموظف', addStaff: 'دعوة موظف', addManager: 'دعوة مدير', roleOwner: 'المالك', roleManager: 'مدير', roleStaff: 'موظف', removeStaff: 'إزالة الصلاحية', removeStaffConfirm: 'ستُزال صلاحية إدارة المحل فورًا. لن يُحذف حساب Auth أو حساب العميل.', staffInvited: 'أُرسلت الدعوة. اطلب من الموظف التحقق من بريده.', staffAdded: 'تمت إضافة صلاحية الموظف.', staffRemoved: 'أُزيلت صلاحية المحل.', noStaff: 'لا يوجد موظفون مسجلون.', staffExists: 'هذا الحساب لديه صلاحية موظف بالفعل.', ownerProtected: 'لا يمكن إزالة صلاحية المالك من هذه الصفحة.',
     membershipSummary: 'ملخص الاشتراكات', totalMemberships: 'إجمالي السجلات', activeMembershipCount: 'فعّالة', pendingMembershipCount: 'بانتظار الدفع', otherMembershipCount: 'منتهية أو ملغاة', startedAt: 'تاريخ البدء', requestedAt: 'تاريخ الطلب',
   },
   en: {
@@ -70,13 +72,14 @@ const copy = {
     active: 'Visible', inactive: 'Hidden', category: 'Category', bakery: 'Bakery', dessert: 'Desserts', drinks: 'Drinks',
     cancelMembership: 'Cancel membership', pending: 'Awaiting payment', status: 'Status', pickup: 'Pickup', delivery: 'Delivery',
     address: 'Address', items: 'Items', customer: 'Customer', orderNo: 'Order', expires: 'Expires', weekly: 'Weekly', monthly: 'Monthly',
-    authRequired: 'Create a staff account in Supabase Auth, then authorize it as a shop administrator.',
+    authRequired: 'Sign in as the owner or a manager, then open Staff access to add employees.',
     forgotPassword: 'Forgot password?', resetTitle: 'Reset staff password', sendReset: 'Send reset email', newPassword: 'New password',
     resetSent: 'If this email has an account, a password reset link has been sent.', passwordChanged: 'Password updated. Sign in with your new password.',
     backToSignIn: 'Back to sign in', invalidCredentials: 'Email or password is incorrect. If you have not set a password, use Forgot password.',
     emailNotConfirmed: 'This email is not confirmed yet. Open the latest Supabase invitation email first.', resetError: 'Could not send the reset email. Check the email and try again.',
     salesSummary: 'Sales summary', todayRevenue: 'Today', yesterdayRevenue: 'Yesterday', weekRevenue: 'This week', monthRevenue: 'This month', salesNote: 'Only payments confirmed as received at the shop · Shop time (Istanbul)',
     home: 'Staff dashboard', back: 'Back', chooseSection: 'Choose a section to manage', revenue: 'Revenue and till', ordersDetail: 'Review incoming orders, confirm shop payment, and update preparation status', revenueDetail: 'Collected amounts today, yesterday, this week, and this month', productsDetail: 'Edit product names, prices, and customer visibility', membershipsDetail: 'Review each subscriber, their balance, and invoices', customerHistory: 'Customer Order History', customerHistoryDetail: 'Open each non-member customer file and review invoices and payment methods', plansDetail: 'Edit weekly and monthly plan prices', newOrders: 'New orders',
+    staff: 'Staff access', staffDetail: 'Invite staff accounts and manage their shop access', staffEmail: 'Staff email address', addStaff: 'Invite staff', addManager: 'Invite manager', roleOwner: 'Owner', roleManager: 'Manager', roleStaff: 'Staff', removeStaff: 'Remove access', removeStaffConfirm: 'This immediately removes shop access. The Auth/customer account will not be deleted.', staffInvited: 'Invitation sent. Ask the employee to check their email.', staffAdded: 'Staff access added.', staffRemoved: 'Shop access removed.', noStaff: 'No staff accounts.', staffExists: 'This account already has staff access.', ownerProtected: 'Owner access cannot be removed here.',
     membershipSummary: 'Membership summary', totalMemberships: 'Total records', activeMembershipCount: 'Active', pendingMembershipCount: 'Awaiting payment', otherMembershipCount: 'Expired or cancelled', startedAt: 'Started', requestedAt: 'Requested',
   },
 } as const;
@@ -117,6 +120,10 @@ export default function ShopAdmin({ visible, onClose, lang }: { visible: boolean
   const paymentText = { cash: t.cashPayment, subscription: t.subscriptionPayment, covered: t.subscriptionCovered };
   const isRtl = lang === 'ar';
   const [user, setUser] = useState<User | null>(null);
+  const [staffRole, setStaffRole] = useState<ShopAdminRole | null>(null);
+  const [staffMembers, setStaffMembers] = useState<ShopStaffMember[]>([]);
+  const [staffEmail, setStaffEmail] = useState('');
+  const [newStaffRole, setNewStaffRole] = useState<'staff' | 'manager'>('staff');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -185,6 +192,38 @@ export default function ShopAdmin({ visible, onClose, lang }: { visible: boolean
 
   useEffect(() => { if (visible && user) void loadData(); }, [visible, user, loadData]);
 
+  const clearShopData = useCallback(() => {
+    setOrders([]); setProducts([]); setPlans([]); setMemberships([]); setStaffMembers([]);
+    setSelectedInvoiceCustomerId(null); setMembershipToCancel(null); setCancelMembershipMode(false);
+    setSalesSummary(null); setMembershipSummary(null); setStaffRole(null); setTab('home');
+  }, []);
+
+  useEffect(() => {
+    if (!visible || !user) return;
+    let active = true;
+    const checkRole = async () => {
+      try {
+        const role = await fetchShopAdminRole();
+        if (active) setStaffRole(role);
+      } catch (failure) {
+        if (!active) return;
+        const message = failure instanceof Error ? failure.message : '';
+        const code = (failure as { code?: string } | null)?.code;
+        if (!message.includes('SHOP_ADMIN_REQUIRED') && code !== '42501') {
+          setError(t.error);
+          return;
+        }
+        clearShopData();
+        setError(t.denied);
+        if (supabase) await supabase.auth.signOut({ scope: 'local' });
+        if (active) setUser(null);
+      }
+    };
+    void checkRole();
+    const timer = setInterval(() => { void checkRole(); }, 10000);
+    return () => { active = false; clearInterval(timer); };
+  }, [visible, user, clearShopData, t.denied]);
+
   useEffect(() => {
     const client = supabase;
     if (!visible || !user || !client) return;
@@ -204,10 +243,10 @@ export default function ShopAdmin({ visible, onClose, lang }: { visible: boolean
 
   const signIn = async () => {
     setBusy(true); setError('');
-    try { setUser(await signInShopAdmin(email, password)); setPassword(''); setTab('home'); }
+    try { const signedInUser = await signInShopAdmin(email, password); setStaffRole(await fetchShopAdminRole()); setUser(signedInUser); setPassword(''); setTab('home'); }
     catch (e) {
       const message = e instanceof Error ? e.message.toLowerCase() : '';
-      setError(message.includes('invalid login credentials') ? t.invalidCredentials
+      setError(message.includes('shop_admin_required') ? t.denied : message.includes('invalid login credentials') ? t.invalidCredentials
         : message.includes('email not confirmed') ? t.emailNotConfirmed : t.error);
     }
     finally { setBusy(false); }
@@ -240,9 +279,51 @@ export default function ShopAdmin({ visible, onClose, lang }: { visible: boolean
 
   const signOut = async () => {
     setBusy(true); setError('');
-    try { try { await unregisterStaffPushDevice(staffPushToken); } catch { /* sign-out must remain available if push cleanup fails */ } await signOutShopAdmin(); setStaffPushToken(null); setUser(null); setOrders([]); setProducts([]); setPlans([]); setMemberships([]); setSelectedInvoiceCustomerId(null); setMembershipToCancel(null); setCancelMembershipMode(false); setSalesSummary(null); setMembershipSummary(null); setTab('home'); }
+    try { try { await unregisterStaffPushDevice(staffPushToken); } catch { /* sign-out must remain available if push cleanup fails */ } await signOutShopAdmin(); }
     catch { setError(t.error); }
+    finally { setStaffPushToken(null); setUser(null); clearShopData(); setBusy(false); }
+  };
+
+  const loadStaffMembers = async () => {
+    setError('');
+    try { setStaffMembers(await fetchShopStaff()); }
+    catch (e) { setError(e instanceof Error && e.message.includes('SHOP_STAFF_MANAGEMENT_REQUIRED') ? t.denied : t.error); }
+  };
+
+  useEffect(() => { if (visible && user && tab === 'staff') void loadStaffMembers(); }, [visible, user, tab]);
+
+  const addStaffMember = async () => {
+    setBusy(true); setError(''); setSaved('');
+    try {
+      const result = await manageShopStaff({ action: 'add', email: staffEmail.trim(), role: newStaffRole });
+      setStaffEmail(''); setSaved(result.invited ? t.staffInvited : t.staffAdded);
+      await loadStaffMembers();
+    } catch (e) {
+      const code = e instanceof Error ? e.message : '';
+      setError(code.includes('STAFF_ALREADY_EXISTS') ? t.staffExists : code.includes('OWNER_CANNOT_BE_REMOVED') ? t.ownerProtected : code.includes('SHOP_STAFF_MANAGEMENT_REQUIRED') ? t.denied : t.error);
+    } finally { setBusy(false); }
+  };
+
+  const removeStaffMember = async (member: ShopStaffMember) => {
+    if (member.role === 'owner') { setError(t.ownerProtected); return; }
+    setBusy(true); setError(''); setSaved('');
+    try {
+      await manageShopStaff({ action: 'remove', user_id: member.user_id });
+      setStaffMembers((current) => current.filter((item) => item.user_id !== member.user_id));
+      setSaved(t.staffRemoved);
+    } catch { setError(t.error); }
     finally { setBusy(false); }
+  };
+
+  const confirmRemoveStaff = (member: ShopStaffMember) => {
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      if (window.confirm(`${t.removeStaff}?\n\n${member.email}\n\n${t.removeStaffConfirm}`)) void removeStaffMember(member);
+      return;
+    }
+    Alert.alert(t.removeStaff, `${member.email}\n\n${t.removeStaffConfirm}`, [
+      { text: t.close, style: 'cancel' },
+      { text: t.removeStaff, style: 'destructive', onPress: () => void removeStaffMember(member) },
+    ]);
   };
 
   const mutate = async (action: () => Promise<unknown>) => {
@@ -318,7 +399,7 @@ export default function ShopAdmin({ visible, onClose, lang }: { visible: boolean
   };
 
   const sectionTitles: Record<Tab, string> = {
-    home: t.home, orders: t.orders, revenue: t.revenue, products: t.products, memberships: t.memberships, customerHistory: t.customerHistory, plans: t.plans,
+    home: t.home, orders: t.orders, revenue: t.revenue, products: t.products, memberships: t.memberships, customerHistory: t.customerHistory, plans: t.plans, staff: t.staff,
   };
   const memberCustomerGroups = useMemo(() => {
     const groups = new Map<string, { customer_id: string; customer: ShopMembership['customer']; memberships: ShopMembership[]; orders: ShopOrder[] }>();
@@ -400,6 +481,7 @@ export default function ShopAdmin({ visible, onClose, lang }: { visible: boolean
     { id: 'memberships', title: t.memberships, detail: t.membershipsDetail },
     { id: 'customerHistory', title: t.customerHistory, detail: t.customerHistoryDetail },
     { id: 'plans', title: t.plans, detail: t.plansDetail },
+    ...(staffRole === 'owner' || staffRole === 'manager' ? [{ id: 'staff' as const, title: t.staff, detail: t.staffDetail }] : []),
   ];
   const membershipStatusLabel = (status: string) => status === 'active' ? t.activeMembershipCount
     : status === 'pending' ? t.pending : status === 'expired' ? t.otherMembershipCount
@@ -444,7 +526,7 @@ export default function ShopAdmin({ visible, onClose, lang }: { visible: boolean
         <View style={[styles.toolbar, isRtl && styles.rtl]}>
           <Text style={styles.userEmail} numberOfLines={1}>{user.email}</Text>
           <TouchableOpacity style={styles.headerActionButton} onPress={() => void signOut()} disabled={busy}><Text style={styles.headerAction}>{t.signOut}</Text></TouchableOpacity>
-          <TouchableOpacity style={styles.headerActionButton} onPress={() => void loadData()} disabled={busy}><Text style={styles.headerAction}>{t.refresh}</Text></TouchableOpacity>
+          <TouchableOpacity style={styles.headerActionButton} onPress={() => void (tab === 'staff' ? loadStaffMembers() : loadData())} disabled={busy}><Text style={styles.headerAction}>{t.refresh}</Text></TouchableOpacity>
         </View>
         {tab !== 'home' && <View style={[styles.pageToolbar, isRtl && styles.rtl]}>
           <TouchableOpacity style={styles.backButton} onPress={() => setTab('home')}>
@@ -525,6 +607,37 @@ export default function ShopAdmin({ visible, onClose, lang }: { visible: boolean
             <TouchableOpacity style={styles.secondary} onPress={() => setPlans((old) => old.map((p) => p.id === plan.id ? { ...p, is_active: !p.is_active } : p))}><Text style={styles.secondaryText}>{plan.is_active ? t.active : t.inactive} · {plan.is_active ? t.inactive : t.active}</Text></TouchableOpacity>
             <TouchableOpacity disabled={busy} style={styles.primary} onPress={() => void mutate(() => updateShopPlan(plan))}><Text style={styles.primaryText}>{busy ? t.loading : t.save}</Text></TouchableOpacity>
           </View>)}
+
+          {tab === 'staff' && (staffRole === 'owner' || staffRole === 'manager') && <>
+            <View style={styles.card}>
+              <Text style={[styles.cardTitle, isRtl && styles.textRtl]}>{t.staff}</Text>
+              <Text style={[styles.body, isRtl && styles.textRtl]}>{t.staffDetail}</Text>
+              <TextInput style={styles.input} value={staffEmail} onChangeText={setStaffEmail} placeholder={t.staffEmail} autoCapitalize="none" keyboardType="email-address" />
+              <View style={[styles.statusRow, isRtl && styles.rtl]}>
+                <TouchableOpacity accessibilityRole="button" style={[styles.statusChip, newStaffRole === 'staff' && styles.statusChipSelected]} onPress={() => setNewStaffRole('staff')}>
+                  <Text style={[styles.statusChipText, newStaffRole === 'staff' && styles.statusChipTextSelected]}>{t.roleStaff}</Text>
+                </TouchableOpacity>
+                {staffRole === 'owner' && <TouchableOpacity accessibilityRole="button" style={[styles.statusChip, newStaffRole === 'manager' && styles.statusChipSelected]} onPress={() => setNewStaffRole('manager')}>
+                  <Text style={[styles.statusChipText, newStaffRole === 'manager' && styles.statusChipTextSelected]}>{t.roleManager}</Text>
+                </TouchableOpacity>}
+              </View>
+              <TouchableOpacity disabled={busy || !staffEmail.trim()} style={[styles.primary, busy && styles.disabled]} onPress={() => void addStaffMember()}>
+                <Text style={styles.primaryText}>{busy ? t.loading : staffRole === 'owner' && newStaffRole === 'manager' ? t.addManager : t.addStaff}</Text>
+              </TouchableOpacity>
+            </View>
+            {staffMembers.length ? staffMembers.map((member) => <View key={member.user_id} style={styles.card}>
+              <View style={[styles.cardTop, isRtl && styles.rtl]}>
+                <View style={styles.homeCardText}>
+                  <Text style={[styles.cardTitle, isRtl && styles.textRtl]}>{member.full_name || member.email}</Text>
+                  {member.full_name ? <Text style={styles.body} selectable>{member.email}</Text> : null}
+                  <Text style={styles.muted}>{member.role === 'owner' ? t.roleOwner : member.role === 'manager' ? t.roleManager : t.roleStaff} · {new Date(member.created_at).toLocaleDateString(lang)}</Text>
+                </View>
+                {member.role !== 'owner' && (staffRole === 'owner' || member.role === 'staff') && <TouchableOpacity disabled={busy} style={styles.danger} onPress={() => confirmRemoveStaff(member)}>
+                  <Text style={styles.dangerText}>{t.removeStaff}</Text>
+                </TouchableOpacity>}
+              </View>
+            </View>) : <Text style={styles.empty}>{t.noStaff}</Text>}
+          </>}
 
           {tab === 'memberships' && <>
             {selectedInvoiceCustomerId && selectedMemberGroup && <>

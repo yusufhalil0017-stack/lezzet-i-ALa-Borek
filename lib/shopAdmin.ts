@@ -58,6 +58,15 @@ export type ShopMembershipSummary = {
   other_count: number;
 };
 
+export type ShopAdminRole = 'owner' | 'manager' | 'staff';
+export type ShopStaffMember = {
+  user_id: string;
+  email: string;
+  role: ShopAdminRole;
+  created_at: string;
+  full_name: string;
+};
+
 async function rpc<T>(name: string, params?: Record<string, unknown>): Promise<T> {
   if (!supabase) throw new Error('SUPABASE_NOT_CONFIGURED');
   const { data, error } = await supabase.rpc(name, params);
@@ -69,12 +78,70 @@ export async function signInShopAdmin(email: string, password: string): Promise<
   if (!supabase) throw new Error('SUPABASE_NOT_CONFIGURED');
   const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
   if (error) throw error;
+  try {
+    await fetchShopAdminRole();
+  } catch {
+    await supabase.auth.signOut({ scope: 'local' });
+    throw new Error('SHOP_ADMIN_REQUIRED');
+  }
   return data.user;
+}
+
+/** Complete a Supabase staff invitation in the app's separate staff auth session. */
+export async function finishShopAdminAuthCallback(url: string): Promise<User> {
+  if (!supabase) throw new Error('SUPABASE_NOT_CONFIGURED');
+  const callback = new URL(url);
+  const query = callback.searchParams;
+  const fragment = new URLSearchParams(callback.hash.startsWith('#') ? callback.hash.slice(1) : callback.hash);
+  const authError = query.get('error_description') || query.get('error') || fragment.get('error_description') || fragment.get('error');
+  if (authError) throw new Error(authError);
+
+  const code = query.get('code');
+  if (code) {
+    const { error } = await supabase.auth.exchangeCodeForSession(code);
+    if (error) throw error;
+  } else {
+    const access_token = fragment.get('access_token') || query.get('access_token');
+    const refresh_token = fragment.get('refresh_token') || query.get('refresh_token');
+    if (!access_token || !refresh_token) throw new Error('SHOP_AUTH_CALLBACK_MISSING_CODE');
+    const { error } = await supabase.auth.setSession({ access_token, refresh_token });
+    if (error) throw error;
+  }
+
+  const { data, error } = await supabase.auth.getUser();
+  if (error) throw error;
+  if (!data.user) throw new Error('SHOP_ADMIN_REQUIRED');
+  return data.user;
+}
+
+export async function fetchShopAdminRole(): Promise<ShopAdminRole> {
+  const role = await rpc<string | null>('shop_admin_current_role');
+  if (role !== 'owner' && role !== 'manager' && role !== 'staff') throw new Error('SHOP_ADMIN_REQUIRED');
+  return role;
+}
+
+export const fetchShopStaff = () => rpc<ShopStaffMember[]>('shop_admin_list_staff');
+
+export async function manageShopStaff(input: { action: 'add'; email: string; role: 'staff' | 'manager' } | { action: 'remove'; user_id: string }) {
+  if (!supabase) throw new Error('SUPABASE_NOT_CONFIGURED');
+  const { data, error } = await supabase.functions.invoke('manage-shop-staff', { body: input });
+  if (error) {
+    let message = error.message;
+    try {
+      const body = await (error as typeof error & { context?: Response }).context?.json();
+      if (typeof body?.error === 'string') message = body.error;
+    } catch { /* use the SDK error when the response body is unavailable */ }
+    throw new Error(message);
+  }
+  if (data?.error) throw new Error(String(data.error));
+  return data as { added?: boolean; invited?: boolean; removed?: boolean };
 }
 
 export async function signOutShopAdmin() {
   if (!supabase) return;
-  const { error } = await supabase.auth.signOut();
+  // Clear this device's staff session immediately. A global server-side sign-out
+  // can fail on a weak connection and trap a removed staff account in the UI.
+  const { error } = await supabase.auth.signOut({ scope: 'local' });
   if (error) throw error;
 }
 

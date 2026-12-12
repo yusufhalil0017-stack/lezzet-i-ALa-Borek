@@ -7,6 +7,7 @@ import { BlurView } from 'expo-blur';
 import { createCustomerAccount, deleteCustomerAccount, fetchCustomerAccountProfile, finishCustomerAuthCallback, resendCustomerConfirmation, saveCustomerAccountProfile, sendCustomerPasswordReset, signInCustomerAccount, signOutCustomerAccount, updateCustomerEmail, updateCustomerPassword, uploadCustomerAvatar, type CustomerAccountProfile } from './lib/customerAccounts';
 import { registerCustomerPushDevice, unregisterCustomerPushDevice } from './lib/pushNotifications';
 import { customerSupabase } from './lib/supabase';
+import { finishShopAdminAuthCallback } from './lib/shopAdmin';
 import { fetchMenuProducts, type MenuProduct } from './lib/products';
 import { submitCustomerOrder } from './lib/orders';
 import { fetchCustomerMembership, type CustomerMembership } from './lib/memberships';
@@ -279,6 +280,21 @@ function AppContent() {
       if (!url.includes('auth/callback') && !url.includes('code=') && !url.includes('access_token=')) return;
       if (handledAuthUrls.has(url)) return;
       handledAuthUrls.add(url);
+      let isStaffInvitation = false;
+      try { isStaffInvitation = new URL(url).searchParams.get('flow') === 'staff-invite'; } catch { /* malformed callback is reported below */ }
+      if (isStaffInvitation) {
+        try {
+          await finishShopAdminAuthCallback(url);
+          if (alive) setShopAdminVisible(true);
+        } catch {
+          if (alive) setShopAdminVisible(true);
+        } finally {
+          if (Platform.OS === 'web' && typeof window !== 'undefined') {
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
+        }
+        return;
+      }
       let isPasswordRecovery = false;
       try { isPasswordRecovery = new URL(url).searchParams.get('flow') === 'password-recovery'; } catch { /* malformed callback is reported below */ }
       try {

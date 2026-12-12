@@ -31,22 +31,35 @@ Each product card has a nutrition facts view for calories, protein, carbohydrate
 
 Apply `supabase/migrations/202612050004_product_nutrition.sql` in the Supabase SQL Editor after `202612050003_shop_management.sql`. This adds nullable per-product facts and updates the staff-only product save function. Enter values from the actual recipe or a reliable product label, including the serving basis (for example, per 100 g or per piece).
 
-Before a staff member can sign in:
+### Staff access and roles
 
-1. In Supabase, create or invite the staff account under **Authentication → Users**.
-2. In the SQL Editor, authorize that exact account by running this statement with its email:
+Apply `supabase/migrations/202612120001_shop_staff_roles.sql` in the Supabase SQL Editor, then explicitly assign the **owner** role to the restaurant owner's verified Supabase Auth account. The migration keeps existing administrators as **staff** and does not guess who owns the restaurant. After confirming the owner account works, remove the former administrator's row from `shop_admins` to revoke shop access; this does not delete their Supabase Auth or customer account. Deploy `supabase/functions/manage-shop-staff` with JWT verification enabled.
 
-   ```sql
-   insert into public.shop_admins (user_id, email)
-   select id, email
-   from auth.users
-   where lower(email) = lower('staff@example.com')
-   on conflict (user_id) do update set email = excluded.email;
-   ```
+For the one-time transfer, replace both email placeholders with the verified owner email and the former administrator email before running this SQL in the SQL Editor:
 
-3. The staff member signs in from the app using that Supabase Auth email and password.
+```sql
+do $$
+declare
+  v_owner_email text := lower('owner@example.com');
+  v_former_email text := lower('former-admin@example.com');
+  v_owner_id uuid;
+begin
+  select id into v_owner_id from auth.users
+  where lower(email) = v_owner_email and email_confirmed_at is not null;
+  if v_owner_id is null then raise exception 'OWNER_AUTH_ACCOUNT_NOT_FOUND_OR_UNVERIFIED'; end if;
 
-Only accounts listed in `shop_admins` can read customer/order details, update products and plan prices, confirm shop payment, or manage memberships. Do not put database passwords or the Supabase secret key in the app.
+  insert into public.shop_admins (user_id, email, role)
+  select id, email, 'owner' from auth.users where id = v_owner_id
+  on conflict (user_id) do update set email = excluded.email, role = 'owner';
+
+  delete from public.shop_admins
+  where lower(email) = v_former_email and user_id <> v_owner_id;
+end $$;
+```
+
+The owner can invite staff and managers. Managers can invite and remove staff only. Staff cannot manage accounts. Inviting an email that already has a Supabase Auth account grants that account the requested shop role; a new email receives a Supabase invitation. Removing access deletes only its `shop_admins` entry, never the Auth user, so a separate customer account remains intact. Every staff data RPC still checks the current `shop_admins` row, so access is denied server-side as soon as the role is removed. Do not put database passwords or the Supabase service-role key in the app.
+
+New staff invitations sent through the app redirect to `lezzetiala://auth/callback?flow=staff-invite`, which opens the installed app and exchanges the one-time callback into the separate staff session. Add that exact URI under **Authentication → URL Configuration → Redirect URLs** in Supabase before using the invite flow. `manage-shop-staff` uses this URI by default; set the Edge Function secret `STAFF_INVITE_REDIRECT_URL` only if you need to override it. Invitations created in the Supabase dashboard use the project URL configuration instead. An invitation already accepted in a browser cannot be redirected retroactively; the user can sign in to Shop Management in the app with the same account after the owner role is assigned.
 
 ### Shop income summary
 
