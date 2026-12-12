@@ -1,5 +1,7 @@
 node_modules/
+.npm-cache/
 .expo/
+supabase/.temp/
 .env
 .env.*
 !.env.example

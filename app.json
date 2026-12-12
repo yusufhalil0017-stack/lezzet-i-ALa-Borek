@@ -8,9 +8,13 @@
     "userInterfaceStyle": "light",
     "ios": {
       "bundleIdentifier": "io.kktc.cafe",
-      "supportsTablet": true
+      "supportsTablet": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
+      "package": "io.kktc.cafe",
       "adaptiveIcon": {
         "backgroundColor": "#efe7dc"
       }

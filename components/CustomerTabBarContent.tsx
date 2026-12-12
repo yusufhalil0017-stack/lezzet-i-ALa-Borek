@@ -1,7 +1,7 @@
 import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-export type CustomerTab = 'home' | 'menu' | 'orders' | 'membership' | 'profile';
+export type CustomerTab = 'home' | 'menu' | 'cart' | 'membership' | 'profile' | 'history';
 export type CustomerTabBarProps = {
   activeTab: CustomerTab;
   lang: 'tr' | 'ar' | 'en';
@@ -10,18 +10,18 @@ export type CustomerTabBarProps = {
 };
 
 const tabCopy = {
-  tr: { home: 'Ana sayfa', menu: 'Menü', orders: 'Siparişler', membership: 'Üyelik', profile: 'Profil' },
-  ar: { home: 'الرئيسية', menu: 'القائمة', orders: 'الطلبات', membership: 'الاشتراك', profile: 'حسابي' },
-  en: { home: 'Home', menu: 'Menu', orders: 'Orders', membership: 'Member', profile: 'Profile' },
+  tr: { home: 'Ana sayfa', menu: 'Menü', cart: 'Sepet', membership: 'Üyelik', profile: 'Profil', history: 'Sipariş geçmişi' },
+  ar: { home: 'الرئيسية', menu: 'القائمة', cart: 'السلة', membership: 'الاشتراك', profile: 'حسابي', history: 'سجل الطلبات' },
+  en: { home: 'Home', menu: 'Menu', cart: 'Cart', membership: 'Member', profile: 'Profile', history: 'Order history' },
 } as const;
 
 const icons: Record<CustomerTab, string> = {
-  home: '⌂', menu: '▤', orders: '▧', membership: '◇', profile: '○',
+  home: '⌂', menu: '▤', cart: '🛒', membership: '◇', profile: '○', history: '▧',
 };
 
 export function CustomerTabBarContent({ activeTab, lang, avatarUrl, onSelect }: CustomerTabBarProps) {
   const labels = tabCopy[lang];
-  const tabs: CustomerTab[] = ['home', 'menu', 'orders', 'membership', 'profile'];
+  const tabs: CustomerTab[] = ['home', 'menu', 'cart', 'membership', 'profile'];
 
   return (
     <View style={[styles.row, lang === 'ar' && styles.rowRtl]}>
