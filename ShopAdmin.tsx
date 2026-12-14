@@ -38,7 +38,7 @@ const copy = {
     emailNotConfirmed: 'Bu e-posta henüz doğrulanmadı. Önce Supabase davet e-postasının en yenisini açın.', resetError: 'Sıfırlama e-postası gönderilemedi. E-postayı kontrol edip tekrar deneyin.',
     salesSummary: 'Gelir özeti', todayRevenue: 'Bugün', yesterdayRevenue: 'Dün', weekRevenue: 'Bu hafta', monthRevenue: 'Bu ay', salesNote: 'Yalnızca mağazada alındığı onaylanan ödemeler · Mağaza saati (İstanbul)',
     home: 'Personel paneli', back: 'Geri', chooseSection: 'Yönetmek istediğiniz bölümü seçin', revenue: 'Gelir ve kasa', ordersDetail: 'Gelen siparişleri inceleyin, ödeme ve hazırlık durumunu yönetin', revenueDetail: 'Bugün, dün, bu hafta ve bu ay tahsil edilen tutarlar', productsDetail: 'Ürün adlarını, fiyatları ve görünürlüğü düzenleyin', membershipsDetail: 'Her üyeyi, bakiyesini ve faturalarını inceleyin', customerHistory: 'Müşteri sipariş geçmişi', customerHistoryDetail: 'Üye olmayan müşterilerin faturalarını ve ödeme yöntemlerini inceleyin', plansDetail: 'Haftalık ve aylık paket fiyatlarını düzenleyin', newOrders: 'Yeni sipariş',
-    staff: 'Personel erişimi', staffDetail: 'Personel hesapları ekleyin ve mağaza erişimini yönetin', staffEmail: 'Personelin e-posta adresi', addStaff: 'Personel davet et', addManager: 'Yönetici davet et', roleOwner: 'İşletme sahibi', roleManager: 'Yönetici', roleStaff: 'Personel', removeStaff: 'Erişimi kaldır', removeStaffConfirm: 'Bu kişinin mağaza yönetimi erişimi hemen kaldırılacak. Auth/müşteri hesabı silinmez.', staffInvited: 'Davet gönderildi. Personelden e-postasını kontrol etmesini isteyin.', staffAdded: 'Personel erişimi eklendi.', staffRemoved: 'Mağaza erişimi kaldırıldı.', noStaff: 'Personel hesabı yok.', staffExists: 'Bu hesap zaten personel erişimine sahip.', ownerProtected: 'İşletme sahibinin erişimi buradan kaldırılamaz.',
+    staff: 'Personel erişimi', staffDetail: 'Personel hesapları ekleyin ve mağaza erişimini yönetin', ownerStaffHelp: 'Sahip, yönetici ve personel ekleyebilir; yönetici/personel erişimini kaldırabilir veya personeli yönetici yapabilir.', managerStaffHelp: 'Yönetici yalnızca personel ekleyebilir ve personel erişimini kaldırabilir.', staffEmail: 'Personelin e-posta adresi', searchStaff: 'Personel ara', addStaff: 'Personel davet et', addManager: 'Yönetici davet et', roleOwner: 'İşletme sahibi', roleManager: 'Yönetici', roleStaff: 'Personel', promoteStaff: 'Yönetici yap', demoteManager: 'Personel yap', roleUpdated: 'Personel rolü güncellendi.', noStaffMatch: 'Eşleşen personel bulunamadı.', removeStaff: 'Erişimi kaldır', removeStaffConfirm: 'Bu kişinin mağaza yönetimi erişimi hemen kaldırılacak. Auth/müşteri hesabı silinmez.', staffInvited: 'Davet gönderildi. Personelden e-postasını kontrol etmesini isteyin.', staffAdded: 'Personel erişimi eklendi.', staffRemoved: 'Mağaza erişimi kaldırıldı.', noStaff: 'Personel hesabı yok.', staffExists: 'Bu hesap zaten personel erişimine sahip.', ownerProtected: 'İşletme sahibinin erişimi buradan kaldırılamaz.',
     membershipSummary: 'Üyelik özeti', totalMemberships: 'Toplam kayıt', activeMembershipCount: 'Aktif', pendingMembershipCount: 'Ödeme bekliyor', otherMembershipCount: 'Tamamlanmış veya iptal edilmiş', startedAt: 'Başlangıç', requestedAt: 'Talep tarihi',
   },
   ar: {
@@ -59,7 +59,7 @@ const copy = {
     emailNotConfirmed: 'لم يتم تأكيد هذا البريد بعد. افتح أحدث رسالة دعوة من Supabase أولًا.', resetError: 'تعذر إرسال رابط التعيين. تحقق من البريد وحاول مجددًا.',
     salesSummary: 'ملخص الإيرادات', todayRevenue: 'إيراد اليوم', yesterdayRevenue: 'إيراد أمس', weekRevenue: 'إيراد هذا الأسبوع', monthRevenue: 'إيراد هذا الشهر', salesNote: 'يشمل فقط المبالغ التي أكد الموظف استلامها في المحل · توقيت المحل (إسطنبول)',
     home: 'لوحة الموظف الرئيسية', back: 'رجوع', chooseSection: 'اختر القسم الذي تريد إدارته', revenue: 'الإيرادات والصندوق', ordersDetail: 'راجع الطلبات الواردة وأكد الدفع وتابع التحضير', revenueDetail: 'المبالغ المقبوضة اليوم وأمس وهذا الأسبوع وهذا الشهر', productsDetail: 'عدّل أسماء المنتجات وأسعارها وظهورها للعملاء', membershipsDetail: 'راجع المشتركين والرصيد والفواتير حسب كل عميل', customerHistory: 'سجل طلبات العملاء', customerHistoryDetail: 'افتح ملف كل عميل عادي وراجع فواتيره وطرق الدفع', plansDetail: 'عدّل أسعار الباقات الأسبوعية والشهرية', newOrders: 'طلبات جديدة',
-    staff: 'إدارة الموظفين', staffDetail: 'أضف حسابات الموظفين وأدر صلاحيات دخولهم للمحل', staffEmail: 'البريد الإلكتروني للموظف', addStaff: 'دعوة موظف', addManager: 'دعوة مدير', roleOwner: 'المالك', roleManager: 'مدير', roleStaff: 'موظف', removeStaff: 'إزالة الصلاحية', removeStaffConfirm: 'ستُزال صلاحية إدارة المحل فورًا. لن يُحذف حساب Auth أو حساب العميل.', staffInvited: 'أُرسلت الدعوة. اطلب من الموظف التحقق من بريده.', staffAdded: 'تمت إضافة صلاحية الموظف.', staffRemoved: 'أُزيلت صلاحية المحل.', noStaff: 'لا يوجد موظفون مسجلون.', staffExists: 'هذا الحساب لديه صلاحية موظف بالفعل.', ownerProtected: 'لا يمكن إزالة صلاحية المالك من هذه الصفحة.',
+    staff: 'إدارة الموظفين', staffDetail: 'أضف حسابات الموظفين وأدر صلاحيات دخولهم للمحل', ownerStaffHelp: 'المالك يستطيع إضافة مدير أو موظف وإزالة صلاحية أي منهما، كما يستطيع ترقية الموظف إلى مدير أو إعادته إلى موظف.', managerStaffHelp: 'المدير يستطيع إضافة الموظفين وإزالة صلاحية الموظف فقط. لا يستطيع تغيير صلاحيات المالك أو المدير.', staffEmail: 'البريد الإلكتروني للموظف', searchStaff: 'ابحث عن موظف بالاسم أو البريد', addStaff: 'دعوة موظف', addManager: 'دعوة مدير', roleOwner: 'المالك', roleManager: 'مدير', roleStaff: 'موظف', promoteStaff: 'ترقية إلى مدير', demoteManager: 'تغيير إلى موظف', roleUpdated: 'تم تحديث صلاحية الموظف.', noStaffMatch: 'لا يوجد موظفون مطابقون للبحث.', removeStaff: 'إزالة الصلاحية', removeStaffConfirm: 'ستُزال صلاحية إدارة المحل فورًا. لن يُحذف حساب Auth أو حساب العميل.', staffInvited: 'أُرسلت الدعوة. اطلب من الموظف التحقق من بريده.', staffAdded: 'تمت إضافة صلاحية الموظف.', staffRemoved: 'أُزيلت صلاحية المحل.', noStaff: 'لا يوجد موظفون مسجلون.', staffExists: 'هذا الحساب لديه صلاحية موظف بالفعل.', ownerProtected: 'لا يمكن إزالة صلاحية المالك من هذه الصفحة.',
     membershipSummary: 'ملخص الاشتراكات', totalMemberships: 'إجمالي السجلات', activeMembershipCount: 'فعّالة', pendingMembershipCount: 'بانتظار الدفع', otherMembershipCount: 'منتهية أو ملغاة', startedAt: 'تاريخ البدء', requestedAt: 'تاريخ الطلب',
   },
   en: {
@@ -80,7 +80,7 @@ const copy = {
     emailNotConfirmed: 'This email is not confirmed yet. Open the latest Supabase invitation email first.', resetError: 'Could not send the reset email. Check the email and try again.',
     salesSummary: 'Sales summary', todayRevenue: 'Today', yesterdayRevenue: 'Yesterday', weekRevenue: 'This week', monthRevenue: 'This month', salesNote: 'Only payments confirmed as received at the shop · Shop time (Istanbul)',
     home: 'Staff dashboard', back: 'Back', chooseSection: 'Choose a section to manage', revenue: 'Revenue and till', ordersDetail: 'Review incoming orders, confirm shop payment, and update preparation status', revenueDetail: 'Collected amounts today, yesterday, this week, and this month', productsDetail: 'Edit product names, prices, and customer visibility', membershipsDetail: 'Review each subscriber, their balance, and invoices', customerHistory: 'Customer Order History', customerHistoryDetail: 'Open each non-member customer file and review invoices and payment methods', plansDetail: 'Edit weekly and monthly plan prices', newOrders: 'New orders',
-    staff: 'Staff access', staffDetail: 'Invite staff accounts and manage their shop access', staffEmail: 'Staff email address', addStaff: 'Invite staff', addManager: 'Invite manager', roleOwner: 'Owner', roleManager: 'Manager', roleStaff: 'Staff', removeStaff: 'Remove access', removeStaffConfirm: 'This immediately removes shop access. The Auth/customer account will not be deleted.', staffInvited: 'Invitation sent. Ask the employee to check their email.', staffAdded: 'Staff access added.', staffRemoved: 'Shop access removed.', noStaff: 'No staff accounts.', staffExists: 'This account already has staff access.', ownerProtected: 'Owner access cannot be removed here.',
+    staff: 'Staff access', staffDetail: 'Invite staff accounts and manage their shop access', ownerStaffHelp: 'The owner can add and remove managers or staff, and promote staff or change managers back to staff.', managerStaffHelp: 'Managers can add and remove staff only. They cannot change owner or manager access.', staffEmail: 'Staff email address', searchStaff: 'Search staff by name or email', addStaff: 'Invite staff', addManager: 'Invite manager', roleOwner: 'Owner', roleManager: 'Manager', roleStaff: 'Staff', promoteStaff: 'Make manager', demoteManager: 'Change to staff', roleUpdated: 'Staff role updated.', noStaffMatch: 'No staff match your search.', removeStaff: 'Remove access', removeStaffConfirm: 'This immediately removes shop access. The Auth/customer account will not be deleted.', staffInvited: 'Invitation sent. Ask the employee to check their email.', staffAdded: 'Staff access added.', staffRemoved: 'Shop access removed.', noStaff: 'No staff accounts.', staffExists: 'This account already has staff access.', ownerProtected: 'Owner access cannot be removed here.',
     membershipSummary: 'Membership summary', totalMemberships: 'Total records', activeMembershipCount: 'Active', pendingMembershipCount: 'Awaiting payment', otherMembershipCount: 'Expired or cancelled', startedAt: 'Started', requestedAt: 'Requested',
   },
 } as const;
@@ -124,6 +124,7 @@ export default function ShopAdmin({ visible, onClose, lang, passwordSetup = fals
   const [staffRole, setStaffRole] = useState<ShopAdminRole | null>(null);
   const [staffMembers, setStaffMembers] = useState<ShopStaffMember[]>([]);
   const [staffEmail, setStaffEmail] = useState('');
+  const [staffSearch, setStaffSearch] = useState('');
   const [newStaffRole, setNewStaffRole] = useState<'staff' | 'manager'>('staff');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -325,6 +326,32 @@ export default function ShopAdmin({ visible, onClose, lang, passwordSetup = fals
     finally { setBusy(false); }
   };
 
+  const updateStaffMemberRole = async (member: ShopStaffMember) => {
+    if (staffRole !== 'owner' || member.role === 'owner') return;
+    const role: 'staff' | 'manager' = member.role === 'staff' ? 'manager' : 'staff';
+    setBusy(true); setError(''); setSaved('');
+    try {
+      await manageShopStaff({ action: 'set-role', user_id: member.user_id, role });
+      setStaffMembers((current) => current.map((item) => item.user_id === member.user_id ? { ...item, role } : item));
+      setSaved(t.roleUpdated);
+    } catch { setError(t.error); }
+    finally { setBusy(false); }
+  };
+
+  const confirmStaffRoleChange = (member: ShopStaffMember) => {
+    if (staffRole !== 'owner' || member.role === 'owner') return;
+    const action = member.role === 'staff' ? t.promoteStaff : t.demoteManager;
+    const message = `${action}?\n\n${member.email}`;
+    if (Platform.OS === 'web' && typeof window !== 'undefined') {
+      if (window.confirm(message)) void updateStaffMemberRole(member);
+      return;
+    }
+    Alert.alert(action, member.email, [
+      { text: t.close, style: 'cancel' },
+      { text: action, onPress: () => void updateStaffMemberRole(member) },
+    ]);
+  };
+
   const confirmRemoveStaff = (member: ShopStaffMember) => {
     if (Platform.OS === 'web' && typeof window !== 'undefined') {
       if (window.confirm(`${t.removeStaff}?\n\n${member.email}\n\n${t.removeStaffConfirm}`)) void removeStaffMember(member);
@@ -469,6 +496,10 @@ export default function ShopAdmin({ visible, onClose, lang, passwordSetup = fals
     const matchesText = !query || `${product.id} ${product.name_tr} ${product.name_ar} ${product.name_en}`.toLowerCase().includes(query);
     return matchesText && (productCategoryFilter === 'all' || product.category === productCategoryFilter);
   }), [products, productSearch, productCategoryFilter]);
+  const visibleStaffMembers = useMemo(() => {
+    const query = staffSearch.trim().toLowerCase();
+    return staffMembers.filter((member) => !query || `${member.full_name} ${member.email} ${member.role}`.toLowerCase().includes(query));
+  }, [staffMembers, staffSearch]);
   const salesSummaryCard = salesSummary && <View style={styles.card}>
     <Text style={styles.cardTitle}>{t.salesSummary}</Text>
     <View style={[styles.salesGrid, isRtl && styles.rtl]}>
@@ -625,7 +656,7 @@ export default function ShopAdmin({ visible, onClose, lang, passwordSetup = fals
           {tab === 'staff' && (staffRole === 'owner' || staffRole === 'manager') && <>
             <View style={styles.card}>
               <Text style={[styles.cardTitle, isRtl && styles.textRtl]}>{t.staff}</Text>
-              <Text style={[styles.body, isRtl && styles.textRtl]}>{t.staffDetail}</Text>
+              <Text style={[styles.body, isRtl && styles.textRtl]}>{staffRole === 'owner' ? t.ownerStaffHelp : t.managerStaffHelp}</Text>
               <TextInput style={styles.input} value={staffEmail} onChangeText={setStaffEmail} placeholder={t.staffEmail} autoCapitalize="none" keyboardType="email-address" />
               <View style={[styles.statusRow, isRtl && styles.rtl]}>
                 <TouchableOpacity accessibilityRole="button" style={[styles.statusChip, newStaffRole === 'staff' && styles.statusChipSelected]} onPress={() => setNewStaffRole('staff')}>
@@ -639,18 +670,24 @@ export default function ShopAdmin({ visible, onClose, lang, passwordSetup = fals
                 <Text style={styles.primaryText}>{busy ? t.loading : staffRole === 'owner' && newStaffRole === 'manager' ? t.addManager : t.addStaff}</Text>
               </TouchableOpacity>
             </View>
-            {staffMembers.length ? staffMembers.map((member) => <View key={member.user_id} style={styles.card}>
+            {staffMembers.length > 1 && <TextInput style={styles.productSearchInput} value={staffSearch} onChangeText={setStaffSearch} placeholder={t.searchStaff} autoCapitalize="none" />}
+            {visibleStaffMembers.length ? visibleStaffMembers.map((member) => <View key={member.user_id} style={styles.card}>
               <View style={[styles.cardTop, isRtl && styles.rtl]}>
                 <View style={styles.homeCardText}>
                   <Text style={[styles.cardTitle, isRtl && styles.textRtl]}>{member.full_name || member.email}</Text>
                   {member.full_name ? <Text style={styles.body} selectable>{member.email}</Text> : null}
                   <Text style={styles.muted}>{member.role === 'owner' ? t.roleOwner : member.role === 'manager' ? t.roleManager : t.roleStaff} · {new Date(member.created_at).toLocaleDateString(lang)}</Text>
                 </View>
-                {member.role !== 'owner' && (staffRole === 'owner' || member.role === 'staff') && <TouchableOpacity disabled={busy} style={styles.danger} onPress={() => confirmRemoveStaff(member)}>
+              </View>
+              {member.role !== 'owner' && (staffRole === 'owner' || member.role === 'staff') && <View style={[styles.staffActions, isRtl && styles.rtl]}>
+                {staffRole === 'owner' && <TouchableOpacity disabled={busy} style={[styles.staffRoleAction, busy && styles.disabled]} onPress={() => confirmStaffRoleChange(member)}>
+                  <Text style={styles.staffRoleActionText}>{member.role === 'staff' ? t.promoteStaff : t.demoteManager}</Text>
+                </TouchableOpacity>}
+                {(staffRole === 'owner' || member.role === 'staff') && <TouchableOpacity disabled={busy} style={[styles.staffRemoveAction, busy && styles.disabled]} onPress={() => confirmRemoveStaff(member)}>
                   <Text style={styles.dangerText}>{t.removeStaff}</Text>
                 </TouchableOpacity>}
-              </View>
-            </View>) : <Text style={styles.empty}>{t.noStaff}</Text>}
+              </View>}
+            </View>) : staffMembers.length ? <Text style={styles.empty}>{t.noStaffMatch}</Text> : <Text style={styles.empty}>{t.noStaff}</Text>}
           </>}
 
           {tab === 'memberships' && <>
@@ -832,6 +869,7 @@ const styles = StyleSheet.create({
   primary: { minHeight: 44, backgroundColor: '#29232b', borderRadius: 11, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 14, marginTop: 11 }, primaryText: { color: '#f4e7ca', fontSize: 12, fontWeight: '800' }, disabled: { opacity: 0.6 },
   secondary: { minHeight: 44, backgroundColor: '#e9e1d5', borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, marginTop: 8 }, secondaryText: { color: '#514943', fontSize: 12, fontWeight: '800', textAlign: 'center' },
   danger: { minHeight: 44, backgroundColor: '#f2dfdc', borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 12, marginTop: 8 }, dangerText: { color: '#8f312b', fontSize: 12, fontWeight: '800', textAlign: 'center' },
+  staffActions: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 }, staffRoleAction: { flex: 1, minWidth: 120, minHeight: 44, backgroundColor: '#e9e1d5', borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 }, staffRoleActionText: { color: '#514943', fontSize: 11, fontWeight: '800', textAlign: 'center' }, staffRemoveAction: { flex: 1, minWidth: 120, minHeight: 44, backgroundColor: '#f2dfdc', borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 10 },
   toolbar: { width: '96%', maxWidth: 880, alignSelf: 'center', paddingHorizontal: 8, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 4 }, userEmail: { color: '#766f6b', fontSize: 11, flex: 1, flexShrink: 1 }, tabs: { gap: 7, paddingHorizontal: 14, paddingVertical: 7 }, tab: { paddingHorizontal: 13, paddingVertical: 9, backgroundColor: '#e9e1d5', borderRadius: 10 }, tabSelected: { backgroundColor: '#55434e' }, tabText: { color: '#514943', fontWeight: '700', fontSize: 12 }, tabTextSelected: { color: '#f4e7ca' },
   content: { width: '96%', maxWidth: 880, alignSelf: 'center', alignItems: 'stretch', paddingTop: 10, paddingHorizontal: 10, paddingBottom: 28, gap: 10 }, loader: { marginTop: 35 }, empty: { color: '#766f6b', textAlign: 'center', padding: 24 }, card: { width: '100%', alignSelf: 'stretch', backgroundColor: '#fffdf8', borderWidth: 1, borderColor: '#e8e0d4', borderRadius: 14, padding: 14 }, cardTop: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }, cardTitle: { color: '#29232b', fontSize: 15, fontWeight: '800', marginBottom: 8, flexShrink: 1 }, body: { color: '#514943', fontSize: 12, lineHeight: 18, marginTop: 3, flexShrink: 1 }, muted: { color: '#8b8178', fontSize: 11, marginTop: 6, flexShrink: 1 }, money: { color: '#29232b', fontSize: 14, fontWeight: '800', marginTop: 8 }, statusRow: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginTop: 7 }, statusChip: { minHeight: 44, borderWidth: 1, borderColor: '#e5ddd1', borderRadius: 9, paddingVertical: 8, paddingHorizontal: 10, justifyContent: 'center' }, statusChipSelected: { backgroundColor: '#55434e', borderColor: '#55434e' }, statusChipText: { color: '#514943', fontSize: 11, fontWeight: '700' }, statusChipTextSelected: { color: '#f4e7ca' }, salesGrid: { width: '100%', flexDirection: 'row', flexWrap: 'wrap', gap: 8 }, salesTile: { width: '48%', flexBasis: '48%', flexGrow: 0, minWidth: 0, backgroundColor: '#f5f1ea', borderRadius: 10, padding: 10 }, salesAmount: { color: '#29232b', fontSize: 17, fontWeight: '800', marginTop: 4 },
   pageToolbar: { width: '96%', maxWidth: 880, alignSelf: 'center', paddingHorizontal: 14, paddingVertical: 10, marginTop: 6, backgroundColor: '#fffdf8', borderWidth: 1, borderColor: '#e8e0d4', borderRadius: 12 }, backButton: { alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center', paddingHorizontal: 3 }, backButtonText: { color: '#806849', fontSize: 13, fontWeight: '800' }, pageTitle: { color: '#29232b', fontSize: 19, fontWeight: '800', marginTop: 3 }, sectionTitle: { color: '#29232b', fontSize: 16, fontWeight: '800', marginTop: 5 }, homeCard: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fffdf8', borderWidth: 1, borderColor: '#e8e0d4', borderRadius: 14, padding: 14 }, homeCardText: { flex: 1, minWidth: 0 }, homeCardTitle: { color: '#29232b', fontSize: 16, fontWeight: '800' }, homeCardDetail: { color: '#766f6b', fontSize: 12, lineHeight: 18, marginTop: 4 }, homeCardBadge: { color: '#8f5c2a', fontSize: 12, fontWeight: '800', marginTop: 7 }, homeCardArrow: { color: '#c27b3d', fontSize: 25, fontWeight: '800', paddingHorizontal: 4 },

@@ -136,7 +136,7 @@ export async function fetchShopAdminRole(): Promise<ShopAdminRole> {
 
 export const fetchShopStaff = () => rpc<ShopStaffMember[]>('shop_admin_list_staff');
 
-export async function manageShopStaff(input: { action: 'add'; email: string; role: 'staff' | 'manager' } | { action: 'remove'; user_id: string }) {
+export async function manageShopStaff(input: { action: 'add'; email: string; role: 'staff' | 'manager' } | { action: 'remove'; user_id: string } | { action: 'set-role'; user_id: string; role: 'staff' | 'manager' }) {
   if (!supabase) throw new Error('SUPABASE_NOT_CONFIGURED');
   const { data, error } = await supabase.functions.invoke('manage-shop-staff', { body: input });
   if (error) {
@@ -148,7 +148,7 @@ export async function manageShopStaff(input: { action: 'add'; email: string; rol
     throw new Error(message);
   }
   if (data?.error) throw new Error(String(data.error));
-  return data as { added?: boolean; invited?: boolean; removed?: boolean };
+  return data as { added?: boolean; invited?: boolean; removed?: boolean; updated?: boolean; role?: ShopAdminRole };
 }
 
 export async function signOutShopAdmin() {

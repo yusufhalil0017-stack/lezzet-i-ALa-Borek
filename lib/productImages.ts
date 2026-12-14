@@ -1,10 +1,9 @@
 import type { ImageSourcePropType } from 'react-native';
 import type { MenuProduct } from './products';
 
-// Keep the bakery hero artwork separate from product photos. Product images
-// are bundled locally so the menu works without a remote image host.
-export const heroImage =
-  'https://images.unsplash.com/photo-1504469288085-feb62ad2903d?auto=format&fit=crop&w=1600&q=85';
+// Use the bundled börek photo for the home hero so the food fills the full
+// banner on narrow phone screens without leaving a dark, empty strip at the side.
+export const heroImage = require('../assets/products/su-boregi-porsiyon.jpg');
 
 const productPhotos: Partial<Record<string, ImageSourcePropType>> = {
   'kir-pidesi': require('../assets/products/kir-pidesi.jpg'),

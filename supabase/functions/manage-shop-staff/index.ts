@@ -85,5 +85,20 @@ Deno.serve(async (request) => {
     return respond({ removed: true }, 200);
   }
 
+  if (payload.action === 'set-role') {
+    if (callerAdmin.role !== 'owner') return respond({ error: 'OWNER_ROLE_CHANGE_REQUIRED' }, 403);
+    const userId = payload.user_id;
+    const role = payload.role;
+    if (!userId || (role !== 'staff' && role !== 'manager')) return respond({ error: 'INVALID_ROLE_CHANGE' }, 400);
+    const { data: target, error: targetError } = await adminClient
+      .from('shop_admins').select('role').eq('user_id', userId).maybeSingle();
+    if (targetError || !target) return respond({ error: 'STAFF_NOT_FOUND' }, 404);
+    if (target.role === 'owner') return respond({ error: 'OWNER_ROLE_PROTECTED' }, 403);
+
+    const { error } = await adminClient.from('shop_admins').update({ role }).eq('user_id', userId);
+    if (error) return respond({ error: 'STAFF_ROLE_UPDATE_FAILED' }, 500);
+    return respond({ updated: true, role }, 200);
+  }
+
   return respond({ error: 'INVALID_ACTION' }, 400);
 });
