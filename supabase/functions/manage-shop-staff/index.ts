@@ -29,7 +29,7 @@ Deno.serve(async (request) => {
   const { data: callerAdmin, error: roleError } = await adminClient
     .from('shop_admins').select('role').eq('user_id', caller.id).maybeSingle();
   if (roleError || !callerAdmin) return respond({ error: 'SHOP_ADMIN_REQUIRED' }, 403);
-  if (callerAdmin.role !== 'owner' && callerAdmin.role !== 'manager') {
+  if (callerAdmin.role !== 'owner') {
     return respond({ error: 'SHOP_STAFF_MANAGEMENT_REQUIRED' }, 403);
   }
 
@@ -40,8 +40,7 @@ Deno.serve(async (request) => {
     const email = payload.email?.trim().toLowerCase();
     const role = payload.role;
     if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return respond({ error: 'INVALID_EMAIL' }, 400);
-    if (role !== 'staff' && role !== 'manager') return respond({ error: 'INVALID_ROLE' }, 400);
-    if (callerAdmin.role === 'manager' && role !== 'staff') return respond({ error: 'MANAGER_CAN_ONLY_ADD_STAFF' }, 403);
+    if (role !== 'staff') return respond({ error: 'INVALID_ROLE' }, 400);
 
     let existingUser: { id: string; email?: string } | null = null;
     for (let page = 1; page <= 100; page += 1) {
@@ -77,27 +76,11 @@ Deno.serve(async (request) => {
       .from('shop_admins').select('role').eq('user_id', userId).maybeSingle();
     if (targetError || !target) return respond({ error: 'STAFF_NOT_FOUND' }, 404);
     if (target.role === 'owner') return respond({ error: 'OWNER_CANNOT_BE_REMOVED' }, 403);
-    if (callerAdmin.role === 'manager' && target.role !== 'staff') return respond({ error: 'MANAGER_CAN_ONLY_REMOVE_STAFF' }, 403);
 
     // Removing only the shop role preserves a separate customer account/session.
     const { error } = await adminClient.from('shop_admins').delete().eq('user_id', userId);
     if (error) return respond({ error: 'STAFF_REMOVE_FAILED' }, 500);
     return respond({ removed: true }, 200);
-  }
-
-  if (payload.action === 'set-role') {
-    if (callerAdmin.role !== 'owner') return respond({ error: 'OWNER_ROLE_CHANGE_REQUIRED' }, 403);
-    const userId = payload.user_id;
-    const role = payload.role;
-    if (!userId || (role !== 'staff' && role !== 'manager')) return respond({ error: 'INVALID_ROLE_CHANGE' }, 400);
-    const { data: target, error: targetError } = await adminClient
-      .from('shop_admins').select('role').eq('user_id', userId).maybeSingle();
-    if (targetError || !target) return respond({ error: 'STAFF_NOT_FOUND' }, 404);
-    if (target.role === 'owner') return respond({ error: 'OWNER_ROLE_PROTECTED' }, 403);
-
-    const { error } = await adminClient.from('shop_admins').update({ role }).eq('user_id', userId);
-    if (error) return respond({ error: 'STAFF_ROLE_UPDATE_FAILED' }, 500);
-    return respond({ updated: true, role }, 200);
   }
 
   return respond({ error: 'INVALID_ACTION' }, 400);
