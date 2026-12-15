@@ -4,11 +4,11 @@ Expo / React Native starter for the restaurant's iOS and Android ordering app.
 
 ## Run
 
-Install a current Node.js LTS release and npm, then from this folder run:
+Install a current Node.js LTS release and pnpm 10.8.0, then from this folder run:
 
 ```sh
-npm install
-npm start
+pnpm install
+pnpm start
 ```
 
 The Expo UI includes the translated menu, customer accounts, weekly/monthly memberships, subscription Coins, orders, and shop management. Customers and staff have separate persistent Supabase Auth sessions. Staff order and membership screens refresh through Supabase Realtime, with a quiet polling fallback. Push notifications use Expo Push Service and a Supabase Edge Function. These server-side features remain inactive until the migrations and function below are configured in the Supabase project. The app does not collect payment; the shop confirms payment and activates memberships. The privacy policy is available in English, Turkish, and Arabic at [privacy-policy.md](privacy-policy.md), and the [public policy URL](https://github.com/yusufhalil0017-stack/lezzet-i-ALa-Borek/blob/main/privacy-policy.md) is intended for App Store Connect and the in-app privacy link. See [the project plan](../خطة-تطبيق-Lezzet-i-Ala.md).
@@ -18,7 +18,7 @@ The Expo UI includes the translated menu, customer accounts, weekly/monthly memb
 1. Create a Supabase project.
 2. Open the SQL Editor and run `supabase/migrations/202612030001_initial_schema.sql`.
 3. Copy `.env.example` to `.env` and set `EXPO_PUBLIC_SUPABASE_URL` plus `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` from the project's Connect panel.
-4. In PowerShell, run `npm.cmd install`, then restart Expo with `npx.cmd expo start -c`.
+4. Restart Expo with `pnpm exec expo start -c`.
 
 Do not put a Supabase service-role/secret key in the Expo app. The publishable key is intended for app use with the RLS rules in the migration. Add server-side abuse protection before public launch.
 # Shop management access
