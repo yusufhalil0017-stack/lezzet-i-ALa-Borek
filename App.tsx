@@ -24,6 +24,27 @@ type Lang = 'tr' | 'ar' | 'en';
 
 const PRIVACY_POLICY_URL = 'https://github.com/yusufhalil0017-stack/lezzet-i-ALa-Borek/blob/main/privacy-policy.md';
 
+// A Site URL fallback can omit the flow parameter from a PKCE callback.
+function getCallbackFlow(url: string): string | null {
+  const callback = new URL(url);
+  const flow = callback.searchParams.get('flow');
+  if (flow) return flow;
+  if (Platform.OS !== 'web' || typeof window === 'undefined' || !callback.searchParams.has('code')) return null;
+  const flowId = callback.searchParams.get('sb_flow_id');
+  const suffix = flowId && /^[a-zA-Z0-9_-]+$/.test(flowId) ? `-flow-${flowId}-code-verifier` : '-code-verifier';
+  try {
+    const isRecovery = (key: string) => {
+      const stored = window.localStorage.getItem(key + suffix);
+      if (!stored) return false;
+      const verifier = JSON.parse(stored);
+      return typeof verifier === 'string' && verifier.endsWith('/recovery');
+    };
+    if (isRecovery('lezzet-shop-auth')) return 'staff-password-recovery';
+    if (isRecovery('lezzet-customer-auth')) return 'password-recovery';
+  } catch { /* Storage may be unavailable in private browsing. */ }
+  return null;
+}
+
 const words = {
   tr: { subtitle: 'Lezzet kapınızda', menu: 'Menü', membership: 'Üyelik', subscribe: 'Bize abone ol', noSubscribe: 'Üyelik olmadan alışverişe devam et', pickup: 'Gel-al', delivery: 'Teslimat', add: 'Ekle', items: 'ürün', bakery: 'Fırın ürünleri', dessert: 'Tatlılar', drinks: 'İçecekler', address: 'Girne Caddesi, Polis Sokak No: 2 · Lefkoşa', weekly: 'Haftalık', monthly: 'Aylık', included: 'Ürün bakiyesi', intro: 'Üyelik isteğe bağlıdır. Her gün en fazla 3 ürün ve 750 TL Coins kullanılabilir. Coins ile karşılanmayan tutar mağazada nakit ödenir; kullanılmayan günlük bakiye gün sonunda silinir.', weeklyCredit: 'Günde 750 TL · 7 günde 5.250 TL', monthlyCredit: 'Günde 750 TL · 30 günde 22.500 TL', checkout: 'Sipariş özeti', checkoutCta: 'Siparişi incele', total: 'Toplam', plan: 'Üyelik paketi', covered: 'Önce üyelikten düşülür', back: 'Kapat', paymentSetup: 'Sipariş ve üyelik ücretleri mağazada ödenir. Uygulama ödeme almaz; üyelik personel ödemeyi onaylayınca başlar.', menuLoading: 'Menü yükleniyor…', menuError: 'Menü şu anda yüklenemedi.', menuEmpty: 'Menüde şu anda ürün bulunmuyor.', retry: 'Tekrar dene', addressLabel: 'Teslimat adresi', addressRequired: 'Lütfen teslimat adresini girin.', placeOrder: 'Siparişi gönder', sending: 'Gönderiliyor…', orderSuccess: 'Siparişiniz alındı. Mağaza ödemeyi onayladıktan sonra hazırlanacaktır.', orderError: 'Sipariş gönderilemedi. Bilgileriniz korundu; tekrar deneyebilirsiniz.', orderNumber: 'Sipariş numarası', activeMembership: 'Etkin üyeliğiniz', pendingMembership: 'Üyelik talebiniz ödeme onayı bekliyor.', memberExpires: 'Bitiş tarihi', membershipItemTotal: 'Etkin üyelik kapsamında', balanceRemaining: 'Kalan toplam hak', todayRemainingLabel: 'Bugünkü bakiye', todayProductsRemaining: 'Bugün kalan ürün hakkı', futureDeduction: 'Aşan kısmı gelecek günlerden düş', payExtraAtShop: 'Aşan kısmı mağazada öde', amountDueAtShop: 'Mağazada ödenecek', subscriptionOverLimit: 'Sepet toplamı bu paketin ürün bakiyesini aşıyor.', balanceOverLimit: 'Sepet toplamı kalan ürün bakiyenizi aşıyor.', membershipLookupError: 'Üyelik durumu şu anda alınamadı.' },
   ar: { subtitle: 'الطعم الأصيل عند بابك', menu: 'القائمة', membership: 'الاشتراك', subscribe: 'اشترك معنا', noSubscribe: 'متابعة التسوق دون اشتراك', pickup: 'استلام من المحل', delivery: 'توصيل', add: 'أضف', items: 'منتجات', bakery: 'المخبوزات', dessert: 'الحلويات', drinks: 'المشروبات', address: 'شارع Girne، زقاق Polis رقم 2 · لفكوشا', weekly: 'أسبوعي', monthly: 'شهري', included: 'رصيد للمنتجات', intro: 'الاشتراك اختياري. يمكنك استخدام Coins لشراء 3 منتجات يوميًا وبقيمة تصل إلى 750 TL. ما لا يغطيه رصيد اليوم يُدفع نقدًا في المحل، وينتهي الرصيد اليومي غير المستخدم بنهاية اليوم.', weeklyCredit: '750 TL يوميًا · 5,250 TL خلال 7 أيام', monthlyCredit: '750 TL يوميًا · 22,500 TL خلال 30 يومًا', checkout: 'ملخص الطلب', checkoutCta: 'مراجعة الطلب', total: 'الإجمالي', plan: 'باقة الاشتراك', covered: 'يُخصم من رصيد الاشتراك أولًا', back: 'إغلاق', paymentSetup: 'تُدفع قيمة الطلب والاشتراك في المحل فقط. التطبيق لا يستقبل مدفوعات، وتبدأ صلاحية الاشتراك بعد تأكيد الموظف للدفع.', menuLoading: 'جارٍ تحميل القائمة…', menuError: 'تعذّر تحميل القائمة الآن.', menuEmpty: 'لا توجد منتجات في القائمة حاليًا.', retry: 'أعد المحاولة', addressLabel: 'عنوان التوصيل', addressRequired: 'يرجى إدخال عنوان التوصيل.', placeOrder: 'إرسال الطلب', sending: 'جارٍ الإرسال…', orderSuccess: 'تم استلام طلبك. سيُحضّر بعد أن يؤكد المحل الدفع.', orderError: 'تعذر إرسال الطلب. احتفظنا ببياناته؛ يمكنك المحاولة مجددًا.', orderNumber: 'رقم الطلب', activeMembership: 'اشتراكك الفعّال', pendingMembership: 'طلب اشتراكك بانتظار تأكيد الدفع في المحل.', memberExpires: 'ينتهي في', membershipItemTotal: 'تُخصم قيمة المنتجات من رصيد الاشتراك', balanceRemaining: 'رصيد الاشتراك المتبقي', todayRemainingLabel: 'رصيد المنتجات المتاح اليوم', todayProductsRemaining: 'عدد المنتجات المتبقية لليوم', futureDeduction: 'اخصم الزيادة من استحقاق الأيام القادمة', payExtraAtShop: 'سأدفع الزيادة في المحل', amountDueAtShop: 'المبلغ المستحق في المحل', subscriptionOverLimit: 'قيمة السلة تتجاوز رصيد المنتجات في هذه الباقة.', balanceOverLimit: 'قيمة السلة تتجاوز رصيد المنتجات المتبقي.', membershipLookupError: 'تعذّر تحميل حالة الاشتراك الآن.' },
@@ -281,7 +302,7 @@ function AppContent() {
       handledAuthUrls.add(url);
       let isStaffPasswordFlow = false;
       try {
-        const flow = new URL(url).searchParams.get('flow');
+        const flow = getCallbackFlow(url);
         isStaffPasswordFlow = flow === 'staff-invite' || flow === 'staff-password-recovery';
       } catch { /* malformed callback is reported below */ }
       if (isStaffPasswordFlow) {
@@ -298,7 +319,7 @@ function AppContent() {
         return;
       }
       let isPasswordRecovery = false;
-      try { isPasswordRecovery = new URL(url).searchParams.get('flow') === 'password-recovery'; } catch { /* malformed callback is reported below */ }
+      try { isPasswordRecovery = getCallbackFlow(url) === 'password-recovery'; } catch { /* malformed callback is reported below */ }
       try {
         const { profile } = await finishCustomerAuthCallback(url);
         if (alive) {
@@ -318,11 +339,11 @@ function AppContent() {
         }
       } catch (error) {
         const message = error instanceof Error ? error.message.toLowerCase() : '';
-        if (alive) setCustomerError(message.includes('expired') || message.includes('invalid')
+        if (alive) { setCustomerPrompt(true); setCustomerError(message.includes('expired') || message.includes('invalid') || message.includes('verifier')
           ? lang === 'ar' ? 'انتهت صلاحية رابط التأكيد أو استُخدم من قبل. اطلب رسالة جديدة ثم افتح أحدث رابط.'
             : lang === 'tr' ? 'Doğrulama bağlantısının süresi dolmuş veya bağlantı kullanılmış. Yeni bir e-posta isteyip en son bağlantıyı açın.'
               : 'This confirmation link expired or was already used. Request a new email and open the newest link.'
-          : c.saveError);
+          : c.saveError); }
       }
     };
     const urlListener = Linking.addEventListener('url', ({ url }) => { void handleAuthUrl(url); });

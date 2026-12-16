@@ -35,6 +35,12 @@
     ],
     "runtimeVersion": {
       "policy": "fingerprint"
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "c7b035a5-934c-465a-a061-08c5e32b55b7"
+      }
+    },
+    "owner": "yusuf-khaill4"
   }
 }
