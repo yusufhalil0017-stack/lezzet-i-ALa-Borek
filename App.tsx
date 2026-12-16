@@ -514,9 +514,9 @@ function AppContent() {
                     : lang === 'tr' ? 'Hesabınız var ancak e-posta doğrulanmamış. Doğrulama e-postasını açıp giriş yapın.'
                       : 'Your account exists, but the email is not confirmed. Open the verification email, then sign in.'
                   : message.includes('invalid login credentials')
-                    ? lang === 'ar' ? 'البريد أو كلمة المرور غير صحيحة، أو أن الحساب لم يكتمل إنشاؤه. تحقق من Supabase → Authentication → Users.'
-                      : lang === 'tr' ? 'E-posta veya şifre yanlış ya da hesap oluşturma tamamlanmamış. Supabase → Authentication → Users bölümünü kontrol edin.'
-                        : 'Email or password is incorrect, or account creation did not finish. Check Supabase → Authentication → Users.'
+                    ? lang === 'ar' ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة. يرجى المحاولة مرة أخرى.'
+                      : lang === 'tr' ? 'E-posta veya şifre yanlış. Lütfen tekrar deneyin.'
+                        : 'Email or password is incorrect. Please try again.'
                     : message ? `${c.saveError} (${message.slice(0, 180)})` : c.saveError);
     } finally {
       setSavingCustomer(false);
