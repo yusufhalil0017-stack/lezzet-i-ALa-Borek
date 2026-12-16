@@ -19,6 +19,12 @@ import {
 type Lang = 'tr' | 'ar' | 'en';
 type Tab = 'home' | 'orders' | 'revenue' | 'products' | 'memberships' | 'customerHistory' | 'plans' | 'staff';
 
+const planFieldLabels = {
+  ar: { price: 'سعر الباقة (TL)', coins: 'رصيد الباقة (Coins)' },
+  tr: { price: 'Paket fiyatı (TL)', coins: 'Paket bakiyesi (Coins)' },
+  en: { price: 'Plan price (TL)', coins: 'Plan balance (Coins)' },
+};
+
 const copy = {
   tr: {
     title: 'Mağaza yönetimi', signIn: 'İşletme sahibi girişi', email: 'E-posta', password: 'Şifre', showPassword: 'Göster', hidePassword: 'Gizle', enter: 'Giriş yap',
@@ -568,8 +574,10 @@ export default function ShopAdmin({ visible, onClose, lang, passwordSetup = fals
 
           {tab === 'plans' && plans.map((plan) => <View key={plan.id} style={styles.card}>
             <Text style={styles.cardTitle}>{plan.id === 'weekly' ? t.weekly : t.monthly}</Text>
-            <TextInput style={styles.input} value={String(plan.price_try)} keyboardType="numeric" placeholderTextColor="#bcb0a5" placeholder={t.price} onChangeText={(value) => setPlans((old) => old.map((p) => p.id === plan.id ? { ...p, price_try: Number.parseInt(value, 10) || 0 } : p))} />
-            <TextInput style={styles.input} value={String(plan.allowance_try)} keyboardType="numeric" placeholderTextColor="#bcb0a5" placeholder={coinText.packageCoins} onChangeText={(value) => setPlans((old) => old.map((p) => p.id === plan.id ? { ...p, allowance_try: Number.parseInt(value, 10) || 0 } : p))} />
+            <Text style={[styles.body, isRtl && styles.textRtl]}>{planFieldLabels[lang].price}</Text>
+            <TextInput accessibilityLabel={planFieldLabels[lang].price} style={[styles.input, isRtl && styles.textRtl]} value={String(plan.price_try)} keyboardType="numeric" placeholderTextColor="#bcb0a5" placeholder={planFieldLabels[lang].price} onChangeText={(value) => setPlans((old) => old.map((p) => p.id === plan.id ? { ...p, price_try: Number.parseInt(value, 10) || 0 } : p))} />
+            <Text style={[styles.body, isRtl && styles.textRtl]}>{planFieldLabels[lang].coins}</Text>
+            <TextInput accessibilityLabel={planFieldLabels[lang].coins} style={[styles.input, isRtl && styles.textRtl]} value={String(plan.allowance_try)} keyboardType="numeric" placeholderTextColor="#bcb0a5" placeholder={planFieldLabels[lang].coins} onChangeText={(value) => setPlans((old) => old.map((p) => p.id === plan.id ? { ...p, allowance_try: Number.parseInt(value, 10) || 0 } : p))} />
             <Text style={styles.muted}>{plan.allowance_try.toLocaleString()} Coins · {plan.id === 'weekly' ? '7' : '30'} {lang === 'ar' ? 'يومًا' : lang === 'tr' ? 'gün' : 'days'}</Text>
             <TouchableOpacity style={styles.secondary} onPress={() => setPlans((old) => old.map((p) => p.id === plan.id ? { ...p, is_active: !p.is_active } : p))}><Text style={styles.secondaryText}>{plan.is_active ? t.active : t.inactive} · {plan.is_active ? t.inactive : t.active}</Text></TouchableOpacity>
             <TouchableOpacity disabled={busy} style={styles.primary} onPress={() => void mutate(() => updateShopPlan(plan))}><Text style={styles.primaryText}>{busy ? t.loading : t.save}</Text></TouchableOpacity>
