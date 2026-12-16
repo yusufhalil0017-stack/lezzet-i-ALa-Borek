@@ -60,14 +60,7 @@ export type ShopMembershipSummary = {
   other_count: number;
 };
 
-export type ShopAdminRole = 'owner' | 'staff';
-export type ShopStaffMember = {
-  user_id: string;
-  email: string;
-  role: ShopAdminRole;
-  created_at: string;
-  full_name: string;
-};
+export type ShopAdminRole = 'owner';
 
 async function rpc<T>(name: string, params?: Record<string, unknown>): Promise<T> {
   if (!supabase) throw new Error('SUPABASE_NOT_CONFIGURED');
@@ -130,25 +123,8 @@ export async function finishShopAdminAuthCallback(url: string): Promise<User> {
 
 export async function fetchShopAdminRole(): Promise<ShopAdminRole> {
   const role = await rpc<string | null>('shop_admin_current_role');
-  if (role !== 'owner' && role !== 'staff') throw new Error('SHOP_ADMIN_REQUIRED');
+  if (role !== 'owner') throw new Error('SHOP_ADMIN_REQUIRED');
   return role;
-}
-
-export const fetchShopStaff = () => rpc<ShopStaffMember[]>('shop_admin_list_staff');
-
-export async function manageShopStaff(input: { action: 'add'; email: string; role: 'staff' } | { action: 'remove'; user_id: string }) {
-  if (!supabase) throw new Error('SUPABASE_NOT_CONFIGURED');
-  const { data, error } = await supabase.functions.invoke('manage-shop-staff', { body: input });
-  if (error) {
-    let message = error.message;
-    try {
-      const body = await (error as typeof error & { context?: Response }).context?.json();
-      if (typeof body?.error === 'string') message = body.error;
-    } catch { /* use the SDK error when the response body is unavailable */ }
-    throw new Error(message);
-  }
-  if (data?.error) throw new Error(String(data.error));
-  return data as { added?: boolean; invited?: boolean; removed?: boolean };
 }
 
 export async function signOutShopAdmin() {
