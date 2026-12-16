@@ -2,8 +2,7 @@ import { customerSupabase } from './supabase';
 
 export type OrderSubmission = {
   customerId: string;
-  fulfillment: 'pickup' | 'delivery';
-  deliveryAddress?: string;
+  fulfillment: 'pickup';
   planId?: 'weekly' | 'monthly' | null;
   borrowFuture?: boolean;
   useMembershipCredit?: boolean;
@@ -20,7 +19,7 @@ export async function submitCustomerOrder(input: OrderSubmission): Promise<Order
     ? await customerSupabase.rpc('submit_customer_order', {
       p_customer_id: input.customerId,
       p_fulfillment: input.fulfillment,
-      p_delivery_address: input.deliveryAddress?.trim() || null,
+      p_delivery_address: null,
       p_items: items,
       p_plan_id: input.planId ?? null,
       p_borrow_future: input.borrowFuture ?? true,
@@ -29,14 +28,14 @@ export async function submitCustomerOrder(input: OrderSubmission): Promise<Order
     ? await customerSupabase.rpc('submit_customer_subscription_order', {
       p_customer_id: input.customerId,
       p_fulfillment: input.fulfillment,
-      p_delivery_address: input.deliveryAddress?.trim() || null,
+      p_delivery_address: null,
       p_items: items,
       p_borrow_future: input.borrowFuture ?? true,
     })
     : await customerSupabase.rpc('submit_customer_cash_order', {
       p_customer_id: input.customerId,
       p_fulfillment: input.fulfillment,
-      p_delivery_address: input.deliveryAddress?.trim() || null,
+      p_delivery_address: null,
       p_items: items,
     });
   const { data, error } = rpcResponse;
