@@ -24,10 +24,31 @@ type Lang = 'tr' | 'ar' | 'en';
 
 const PRIVACY_POLICY_URL = 'https://github.com/yusufhalil0017-stack/lezzet-i-ALa-Borek/blob/main/privacy-policy.md';
 
+// A Site URL fallback can omit the flow parameter from a PKCE callback.
+function getCallbackFlow(url: string): string | null {
+  const callback = new URL(url);
+  const flow = callback.searchParams.get('flow');
+  if (flow) return flow;
+  if (Platform.OS !== 'web' || typeof window === 'undefined' || !callback.searchParams.has('code')) return null;
+  const flowId = callback.searchParams.get('sb_flow_id');
+  const suffix = flowId && /^[a-zA-Z0-9_-]+$/.test(flowId) ? `-flow-${flowId}-code-verifier` : '-code-verifier';
+  try {
+    const isRecovery = (key: string) => {
+      const stored = window.localStorage.getItem(key + suffix);
+      if (!stored) return false;
+      const verifier = JSON.parse(stored);
+      return typeof verifier === 'string' && verifier.endsWith('/recovery');
+    };
+    if (isRecovery('lezzet-shop-auth')) return 'staff-password-recovery';
+    if (isRecovery('lezzet-customer-auth')) return 'password-recovery';
+  } catch { /* Storage may be unavailable in private browsing. */ }
+  return null;
+}
+
 const words = {
-  tr: { subtitle: 'Lezzet kapınızda', menu: 'Menü', membership: 'Üyelik', subscribe: 'Bize abone ol', noSubscribe: 'Üyelik olmadan alışverişe devam et', pickup: 'Gel-al', delivery: 'Teslimat', add: 'Ekle', items: 'ürün', bakery: 'Fırın ürünleri', dessert: 'Tatlılar', drinks: 'İçecekler', address: 'Girne Caddesi, Polis Sokak No: 2 · Lefkoşa', weekly: 'Haftalık', monthly: 'Aylık', included: 'Ürün bakiyesi', intro: 'Üyelik isteğe bağlıdır. Her gün en fazla 3 ürün ve 750 TL Coins kullanılabilir. Coins ile karşılanmayan tutar mağazada nakit ödenir; kullanılmayan günlük bakiye gün sonunda silinir.', weeklyCredit: 'Günde 750 TL · 7 günde 5.250 TL', monthlyCredit: 'Günde 750 TL · 30 günde 22.500 TL', checkout: 'Sipariş özeti', checkoutCta: 'Siparişi incele', total: 'Toplam', plan: 'Üyelik paketi', covered: 'Önce üyelikten düşülür', back: 'Kapat', paymentSetup: 'Sipariş ve üyelik ücretleri mağazada ödenir. Uygulama ödeme almaz; üyelik personel ödemeyi onaylayınca başlar.', menuLoading: 'Menü yükleniyor…', menuError: 'Menü şu anda yüklenemedi.', menuEmpty: 'Menüde şu anda ürün bulunmuyor.', retry: 'Tekrar dene', addressLabel: 'Teslimat adresi', addressRequired: 'Lütfen teslimat adresini girin.', placeOrder: 'Siparişi gönder', sending: 'Gönderiliyor…', orderSuccess: 'Siparişiniz alındı. Mağaza ödemeyi onayladıktan sonra hazırlanacaktır.', orderError: 'Sipariş gönderilemedi. Bilgileriniz korundu; tekrar deneyebilirsiniz.', orderNumber: 'Sipariş numarası', activeMembership: 'Etkin üyeliğiniz', pendingMembership: 'Üyelik talebiniz ödeme onayı bekliyor.', memberExpires: 'Bitiş tarihi', membershipItemTotal: 'Etkin üyelik kapsamında', balanceRemaining: 'Kalan toplam hak', todayRemainingLabel: 'Bugünkü bakiye', todayProductsRemaining: 'Bugün kalan ürün hakkı', futureDeduction: 'Aşan kısmı gelecek günlerden düş', payExtraAtShop: 'Aşan kısmı mağazada öde', amountDueAtShop: 'Mağazada ödenecek', subscriptionOverLimit: 'Sepet toplamı bu paketin ürün bakiyesini aşıyor.', balanceOverLimit: 'Sepet toplamı kalan ürün bakiyenizi aşıyor.', membershipLookupError: 'Üyelik durumu şu anda alınamadı.' },
-  ar: { subtitle: 'الطعم الأصيل عند بابك', menu: 'القائمة', membership: 'الاشتراك', subscribe: 'اشترك معنا', noSubscribe: 'متابعة التسوق دون اشتراك', pickup: 'استلام من المحل', delivery: 'توصيل', add: 'أضف', items: 'منتجات', bakery: 'المخبوزات', dessert: 'الحلويات', drinks: 'المشروبات', address: 'شارع Girne، زقاق Polis رقم 2 · لفكوشا', weekly: 'أسبوعي', monthly: 'شهري', included: 'رصيد للمنتجات', intro: 'الاشتراك اختياري. يمكنك استخدام Coins لشراء 3 منتجات يوميًا وبقيمة تصل إلى 750 TL. ما لا يغطيه رصيد اليوم يُدفع نقدًا في المحل، وينتهي الرصيد اليومي غير المستخدم بنهاية اليوم.', weeklyCredit: '750 TL يوميًا · 5,250 TL خلال 7 أيام', monthlyCredit: '750 TL يوميًا · 22,500 TL خلال 30 يومًا', checkout: 'ملخص الطلب', checkoutCta: 'مراجعة الطلب', total: 'الإجمالي', plan: 'باقة الاشتراك', covered: 'يُخصم من رصيد الاشتراك أولًا', back: 'إغلاق', paymentSetup: 'تُدفع قيمة الطلب والاشتراك في المحل فقط. التطبيق لا يستقبل مدفوعات، وتبدأ صلاحية الاشتراك بعد تأكيد الموظف للدفع.', menuLoading: 'جارٍ تحميل القائمة…', menuError: 'تعذّر تحميل القائمة الآن.', menuEmpty: 'لا توجد منتجات في القائمة حاليًا.', retry: 'أعد المحاولة', addressLabel: 'عنوان التوصيل', addressRequired: 'يرجى إدخال عنوان التوصيل.', placeOrder: 'إرسال الطلب', sending: 'جارٍ الإرسال…', orderSuccess: 'تم استلام طلبك. سيُحضّر بعد أن يؤكد المحل الدفع.', orderError: 'تعذر إرسال الطلب. احتفظنا ببياناته؛ يمكنك المحاولة مجددًا.', orderNumber: 'رقم الطلب', activeMembership: 'اشتراكك الفعّال', pendingMembership: 'طلب اشتراكك بانتظار تأكيد الدفع في المحل.', memberExpires: 'ينتهي في', membershipItemTotal: 'تُخصم قيمة المنتجات من رصيد الاشتراك', balanceRemaining: 'رصيد الاشتراك المتبقي', todayRemainingLabel: 'رصيد المنتجات المتاح اليوم', todayProductsRemaining: 'عدد المنتجات المتبقية لليوم', futureDeduction: 'اخصم الزيادة من استحقاق الأيام القادمة', payExtraAtShop: 'سأدفع الزيادة في المحل', amountDueAtShop: 'المبلغ المستحق في المحل', subscriptionOverLimit: 'قيمة السلة تتجاوز رصيد المنتجات في هذه الباقة.', balanceOverLimit: 'قيمة السلة تتجاوز رصيد المنتجات المتبقي.', membershipLookupError: 'تعذّر تحميل حالة الاشتراك الآن.' },
-  en: { subtitle: 'Fresh flavor, made for you', menu: 'Menu', membership: 'Membership', subscribe: 'Subscribe with us', noSubscribe: 'Continue shopping without a subscription', pickup: 'Pickup', delivery: 'Delivery', add: 'Add', items: 'items', bakery: 'Bakery', dessert: 'Desserts', drinks: 'Drinks', address: 'Girne Caddesi, Polis Sokak No: 2 · Lefkoşa', weekly: 'Weekly', monthly: 'Monthly', included: 'Product credit', intro: 'Membership is optional. Members can use up to 3 products and 750 TL of Coins per day. Any amount not covered by the available daily balance is paid in cash at the shop; unused daily credit expires at day end.', weeklyCredit: '750 TL per day · 5,250 TL over 7 days', monthlyCredit: '750 TL per day · 22,500 TL over 30 days', checkout: 'Order summary', checkoutCta: 'Review order', total: 'Total', plan: 'Membership plan', covered: 'Deducted from membership credit first', back: 'Close', paymentSetup: 'Pay for orders and memberships at the shop. The app does not take payments; memberships start after staff confirms payment.', menuLoading: 'Loading the menu…', menuError: 'The menu could not be loaded right now.', menuEmpty: 'There are no products in the menu right now.', retry: 'Try again', addressLabel: 'Delivery address', addressRequired: 'Enter the delivery address.', placeOrder: 'Place order', sending: 'Sending…', orderSuccess: 'Your order was received. It will be prepared after the shop confirms payment.', orderError: 'The order could not be sent. Your details are kept; you can try again.', orderNumber: 'Order number', activeMembership: 'Your active membership', pendingMembership: 'Your membership request is awaiting payment confirmation at the shop.', memberExpires: 'Expires', membershipItemTotal: 'Deducted from membership credit', balanceRemaining: 'Membership credit remaining', todayRemainingLabel: 'Product credit available today', todayProductsRemaining: 'Products remaining today', futureDeduction: 'Deduct the extra from future days', payExtraAtShop: 'I’ll pay the extra at the shop', amountDueAtShop: 'Due at the shop', subscriptionOverLimit: 'The cart exceeds this plan’s product credit.', balanceOverLimit: 'The cart exceeds your remaining product credit.', membershipLookupError: 'Membership status could not be loaded right now.' },
+  tr: { subtitle: 'Lezzet-i Âlâ Börek', menu: 'Menü', membership: 'Üyelik', subscribe: 'Bize abone ol', noSubscribe: 'Üyelik olmadan alışverişe devam et', pickup: 'Gel-al', add: 'Ekle', items: 'ürün', bakery: 'Fırın ürünleri', dessert: 'Tatlılar', drinks: 'İçecekler', address: 'Girne Caddesi, Polis Sokak No: 2 · Lefkoşa', weekly: 'Haftalık', monthly: 'Aylık', included: 'Ürün bakiyesi', intro: 'Üyelik isteğe bağlıdır. Her gün en fazla 3 ürün ve 750 TL Coins kullanılabilir. Coins ile karşılanmayan tutar mağazada nakit ödenir; kullanılmayan günlük bakiye gün sonunda silinir.', weeklyCredit: 'Günde 750 TL · 7 günde 5.250 TL', monthlyCredit: 'Günde 750 TL · 30 günde 22.500 TL', checkout: 'Sipariş özeti', checkoutCta: 'Siparişi incele', total: 'Toplam', plan: 'Üyelik paketi', covered: 'Önce üyelikten düşülür', back: 'Kapat', paymentSetup: 'Sipariş ve üyelik ücretleri mağazada ödenir. Uygulama ödeme almaz; üyelik personel ödemeyi onaylayınca başlar.', menuLoading: 'Menü yükleniyor…', menuError: 'Menü şu anda yüklenemedi.', menuEmpty: 'Menüde şu anda ürün bulunmuyor.', retry: 'Tekrar dene', placeOrder: 'Siparişi gönder', sending: 'Gönderiliyor…', orderSuccess: 'Siparişiniz alındı. Mağaza ödemeyi onayladıktan sonra hazırlanacaktır.', orderError: 'Sipariş gönderilemedi. Bilgileriniz korundu; tekrar deneyebilirsiniz.', orderNumber: 'Sipariş numarası', activeMembership: 'Etkin üyeliğiniz', pendingMembership: 'Üyelik talebiniz ödeme onayı bekliyor.', memberExpires: 'Bitiş tarihi', membershipItemTotal: 'Etkin üyelik kapsamında', balanceRemaining: 'Kalan toplam hak', todayRemainingLabel: 'Bugünkü bakiye', todayProductsRemaining: 'Bugün kalan ürün hakkı', futureDeduction: 'Aşan kısmı gelecek günlerden düş', payExtraAtShop: 'Aşan kısmı mağazada öde', amountDueAtShop: 'Mağazada ödenecek', subscriptionOverLimit: 'Sepet toplamı bu paketin ürün bakiyesini aşıyor.', balanceOverLimit: 'Sepet toplamı kalan ürün bakiyenizi aşıyor.', membershipLookupError: 'Üyelik durumu şu anda alınamadı.' },
+  ar: { subtitle: 'لذة ألا بورك', menu: 'القائمة', membership: 'الاشتراك', subscribe: 'اشترك معنا', noSubscribe: 'متابعة التسوق دون اشتراك', pickup: 'استلام من المحل', add: 'أضف', items: 'منتجات', bakery: 'المخبوزات', dessert: 'الحلويات', drinks: 'المشروبات', address: 'شارع Girne، زقاق Polis رقم 2 · لفكوشا', weekly: 'أسبوعي', monthly: 'شهري', included: 'رصيد للمنتجات', intro: 'الاشتراك اختياري. يمكنك استخدام Coins لشراء 3 منتجات يوميًا وبقيمة تصل إلى 750 TL. ما لا يغطيه رصيد اليوم يُدفع نقدًا في المحل، وينتهي الرصيد اليومي غير المستخدم بنهاية اليوم.', weeklyCredit: '750 TL يوميًا · 5,250 TL خلال 7 أيام', monthlyCredit: '750 TL يوميًا · 22,500 TL خلال 30 يومًا', checkout: 'ملخص الطلب', checkoutCta: 'مراجعة الطلب', total: 'الإجمالي', plan: 'باقة الاشتراك', covered: 'يُخصم من رصيد الاشتراك أولًا', back: 'إغلاق', paymentSetup: 'تُدفع قيمة الطلب والاشتراك في المحل فقط. التطبيق لا يستقبل مدفوعات، وتبدأ صلاحية الاشتراك بعد تأكيد الموظف للدفع.', menuLoading: 'جارٍ تحميل القائمة…', menuError: 'تعذّر تحميل القائمة الآن.', menuEmpty: 'لا توجد منتجات في القائمة حاليًا.', retry: 'أعد المحاولة', placeOrder: 'إرسال الطلب', sending: 'جارٍ الإرسال…', orderSuccess: 'تم استلام طلبك. سيُحضّر بعد أن يؤكد المحل الدفع.', orderError: 'تعذر إرسال الطلب. احتفظنا ببياناته؛ يمكنك المحاولة مجددًا.', orderNumber: 'رقم الطلب', activeMembership: 'اشتراكك الفعّال', pendingMembership: 'طلب اشتراكك بانتظار تأكيد الدفع في المحل.', memberExpires: 'ينتهي في', membershipItemTotal: 'تُخصم قيمة المنتجات من رصيد الاشتراك', balanceRemaining: 'رصيد الاشتراك المتبقي', todayRemainingLabel: 'رصيد المنتجات المتاح اليوم', todayProductsRemaining: 'عدد المنتجات المتبقية لليوم', futureDeduction: 'اخصم الزيادة من استحقاق الأيام القادمة', payExtraAtShop: 'سأدفع الزيادة في المحل', amountDueAtShop: 'المبلغ المستحق في المحل', subscriptionOverLimit: 'قيمة السلة تتجاوز رصيد المنتجات في هذه الباقة.', balanceOverLimit: 'قيمة السلة تتجاوز رصيد المنتجات المتبقي.', membershipLookupError: 'تعذّر تحميل حالة الاشتراك الآن.' },
+  en: { subtitle: 'Fresh flavor, made for you', menu: 'Menu', membership: 'Membership', subscribe: 'Subscribe with us', noSubscribe: 'Continue shopping without a subscription', pickup: 'Pickup', add: 'Add', items: 'items', bakery: 'Bakery', dessert: 'Desserts', drinks: 'Drinks', address: 'Girne Caddesi, Polis Sokak No: 2 · Lefkoşa', weekly: 'Weekly', monthly: 'Monthly', included: 'Product credit', intro: 'Membership is optional. Members can use up to 3 products and 750 TL of Coins per day. Any amount not covered by the available daily balance is paid in cash at the shop; unused daily credit expires at day end.', weeklyCredit: '750 TL per day · 5,250 TL over 7 days', monthlyCredit: '750 TL per day · 22,500 TL over 30 days', checkout: 'Order summary', checkoutCta: 'Review order', total: 'Total', plan: 'Membership plan', covered: 'Deducted from membership credit first', back: 'Close', paymentSetup: 'Pay for orders and memberships at the shop. The app does not take payments; memberships start after staff confirms payment.', menuLoading: 'Loading the menu…', menuError: 'The menu could not be loaded right now.', menuEmpty: 'There are no products in the menu right now.', retry: 'Try again', placeOrder: 'Place order', sending: 'Sending…', orderSuccess: 'Your order was received. It will be prepared after the shop confirms payment.', orderError: 'The order could not be sent. Your details are kept; you can try again.', orderNumber: 'Order number', activeMembership: 'Your active membership', pendingMembership: 'Your membership request is awaiting payment confirmation at the shop.', memberExpires: 'Expires', membershipItemTotal: 'Deducted from membership credit', balanceRemaining: 'Membership credit remaining', todayRemainingLabel: 'Product credit available today', todayProductsRemaining: 'Products remaining today', futureDeduction: 'Deduct the extra from future days', payExtraAtShop: 'I’ll pay the extra at the shop', amountDueAtShop: 'Due at the shop', subscriptionOverLimit: 'The cart exceeds this plan’s product credit.', balanceOverLimit: 'The cart exceeds your remaining product credit.', membershipLookupError: 'Membership status could not be loaded right now.' },
 };
 
 const customerWords = {
@@ -108,7 +129,6 @@ function AppContent() {
   const [products, setProducts] = useState<MenuProduct[]>([]);
   const [membershipPlans, setMembershipPlans] = useState<MembershipPlan[]>([]);
   const [menuStatus, setMenuStatus] = useState<'loading' | 'ready' | 'error' | 'empty'>('loading');
-  const [mode, setMode] = useState<'pickup' | 'delivery'>('pickup');
   const [cart, setCart] = useState<Record<string, number>>({});
   const [cartClearConfirm, setCartClearConfirm] = useState(false);
   const [selectedPlan, setSelectedPlan] = useState<'weekly' | 'monthly' | null>(null);
@@ -152,11 +172,9 @@ function AppContent() {
   const [customerOrders, setCustomerOrders] = useState<CustomerOrderHistoryItem[]>([]);
   const [customerOrdersStatus, setCustomerOrdersStatus] = useState<'idle' | 'loading' | 'ready' | 'error'>('idle');
   const [pendingCheckout, setPendingCheckout] = useState(false);
-  const [deliveryAddress, setDeliveryAddress] = useState('');
   const [orderSending, setOrderSending] = useState(false);
   const [orderError, setOrderError] = useState('');
   const [orderId, setOrderId] = useState<string | null>(null);
-  const [customerOrderStatus, setCustomerOrderStatus] = useState('new');
   const [orderDueAtShop, setOrderDueAtShop] = useState(0);
   const [memberOrderMethod, setMemberOrderMethod] = useState<'subscription' | 'cash' | null>(null);
   const [shopAdminVisible, setShopAdminVisible] = useState(false);
@@ -169,13 +187,6 @@ function AppContent() {
   const orderMethodText = orderMethodCopy[lang];
   const coinText = coinCopy[lang];
   const membershipInfo = membershipInfoCopy[lang];
-  const orderLiveMessage = customerOrderStatus === 'new' ? t.orderSuccess
-    : customerOrderStatus === 'confirmed' ? (lang === 'ar' ? 'أكد المحل طلبك.' : lang === 'tr' ? 'Mağaza siparişinizi onayladı.' : 'The shop confirmed your order.')
-      : customerOrderStatus === 'preparing' ? (lang === 'ar' ? 'بدأ المحل بتحضير طلبك.' : lang === 'tr' ? 'Siparişiniz hazırlanıyor.' : 'The shop is preparing your order.')
-        : customerOrderStatus === 'ready' ? (lang === 'ar' ? 'طلبك جاهز للاستلام.' : lang === 'tr' ? 'Siparişiniz teslim almaya hazır.' : 'Your order is ready for pickup.')
-          : customerOrderStatus === 'out_for_delivery' ? (lang === 'ar' ? 'طلبك خرج للتوصيل.' : lang === 'tr' ? 'Siparişiniz yola çıktı.' : 'Your order is out for delivery.')
-            : customerOrderStatus === 'completed' ? (lang === 'ar' ? 'اكتمل طلبك.' : lang === 'tr' ? 'Siparişiniz tamamlandı.' : 'Your order is complete.')
-              : (lang === 'ar' ? 'أُلغي طلبك. تواصل مع المحل إذا احتجت للمساعدة.' : lang === 'tr' ? 'Siparişiniz iptal edildi. Yardım için mağazayla iletişime geçin.' : 'Your order was cancelled. Contact the shop if you need help.');
   const loadProducts = useCallback(async (silent = false) => {
     if (!silent) setMenuStatus('loading');
     try {
@@ -281,7 +292,7 @@ function AppContent() {
       handledAuthUrls.add(url);
       let isStaffPasswordFlow = false;
       try {
-        const flow = new URL(url).searchParams.get('flow');
+        const flow = getCallbackFlow(url);
         isStaffPasswordFlow = flow === 'staff-invite' || flow === 'staff-password-recovery';
       } catch { /* malformed callback is reported below */ }
       if (isStaffPasswordFlow) {
@@ -298,7 +309,7 @@ function AppContent() {
         return;
       }
       let isPasswordRecovery = false;
-      try { isPasswordRecovery = new URL(url).searchParams.get('flow') === 'password-recovery'; } catch { /* malformed callback is reported below */ }
+      try { isPasswordRecovery = getCallbackFlow(url) === 'password-recovery'; } catch { /* malformed callback is reported below */ }
       try {
         const { profile } = await finishCustomerAuthCallback(url);
         if (alive) {
@@ -318,11 +329,11 @@ function AppContent() {
         }
       } catch (error) {
         const message = error instanceof Error ? error.message.toLowerCase() : '';
-        if (alive) setCustomerError(message.includes('expired') || message.includes('invalid')
+        if (alive) { setCustomerPrompt(true); setCustomerError(message.includes('expired') || message.includes('invalid') || message.includes('verifier')
           ? lang === 'ar' ? 'انتهت صلاحية رابط التأكيد أو استُخدم من قبل. اطلب رسالة جديدة ثم افتح أحدث رابط.'
             : lang === 'tr' ? 'Doğrulama bağlantısının süresi dolmuş veya bağlantı kullanılmış. Yeni bir e-posta isteyip en son bağlantıyı açın.'
               : 'This confirmation link expired or was already used. Request a new email and open the newest link.'
-          : c.saveError);
+          : c.saveError); }
       }
     };
     const urlListener = Linking.addEventListener('url', ({ url }) => { void handleAuthUrl(url); });
@@ -338,13 +349,9 @@ function AppContent() {
         void loadCoinHistory(customerProfile.id);
       })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'orders', filter: `customer_id=eq.${customerProfile.id}` }, () => { void loadCustomerOrders(); });
-    if (orderId) channel.on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'orders', filter: `id=eq.${orderId}` }, (payload) => {
-      const nextStatus = (payload.new as { status?: string }).status;
-      if (nextStatus) setCustomerOrderStatus(nextStatus);
-    });
     channel.subscribe();
     return () => { void client.removeChannel(channel); };
-  }, [customerProfile, orderId, loadCoinHistory, loadCustomerOrders]);
+  }, [customerProfile, loadCoinHistory, loadCustomerOrders]);
   useEffect(() => { void loadProducts(); }, [loadProducts]);
   useEffect(() => { void fetchMembershipPlans().then(setMembershipPlans).catch(() => setMembershipPlans([])); }, []);
   const count = useMemo(() => Object.values(cart).reduce((a, b) => a + b, 0), [cart]);
@@ -659,10 +666,6 @@ function AppContent() {
   });
   const placeOrder = async () => {
     if (!customerProfile) return;
-    if (mode === 'delivery' && !deliveryAddress.trim()) {
-      setOrderError(t.addressRequired);
-      return;
-    }
     if (count === 0 && !selectedPlan) {
       setOrderError(t.orderError);
       return;
@@ -677,15 +680,13 @@ function AppContent() {
     try {
       const result = await submitCustomerOrder({
         customerId: customerProfile.id,
-        fulfillment: mode,
-        deliveryAddress,
+        fulfillment: 'pickup',
         planId: selectedPlan,
         borrowFuture: false,
         useMembershipCredit,
         items: Object.entries(cart).map(([productId, quantity]) => ({ productId, quantity })),
       });
       setOrderId(result.orderId);
-      setCustomerOrderStatus('new');
       setOrderDueAtShop(result.amountDueAtShop);
       setCart({});
       setSelectedPlan(null);
@@ -879,22 +880,13 @@ function AppContent() {
           {customerOrdersStatus === 'ready' && customerOrders.length === 0 && <Text style={[styles.explain, isRtl && styles.textRtl]}>{orderHistoryCopy[lang].empty}</Text>}
           {customerOrders.map((order) => {
             const copy = orderHistoryCopy[lang];
-            const statusLabels: Record<string, string> = {
-              new: lang === 'ar' ? 'جديد' : lang === 'tr' ? 'Yeni' : 'New',
-              confirmed: lang === 'ar' ? 'مؤكد' : lang === 'tr' ? 'Onaylandı' : 'Confirmed',
-              preparing: lang === 'ar' ? 'قيد التحضير' : lang === 'tr' ? 'Hazırlanıyor' : 'Preparing',
-              ready: lang === 'ar' ? 'جاهز' : lang === 'tr' ? 'Hazır' : 'Ready',
-              out_for_delivery: lang === 'ar' ? 'خرج للتوصيل' : lang === 'tr' ? 'Kurye yolda' : 'Out for delivery',
-              completed: lang === 'ar' ? 'مكتمل' : lang === 'tr' ? 'Tamamlandı' : 'Completed',
-              cancelled: lang === 'ar' ? 'ملغي' : lang === 'tr' ? 'İptal edildi' : 'Cancelled',
-            };
             const paid = Boolean(order.shop_payment_confirmed_at) || (order.payment_method === 'subscription' && order.amount_due_try === 0);
             return <View key={order.id} style={styles.customerOrderCard}>
               <Text style={[styles.customerOrderTitle, isRtl && styles.textRtl]}>{copy.invoice} #{order.id.slice(0, 8).toUpperCase()} · {new Date(order.created_at).toLocaleString(lang)}</Text>
               <Text style={[styles.coinHistoryMuted, isRtl && styles.textRtl]}>{order.items.map((item) => `${item.quantity}× ${item.item_name} (${item.unit_price_try.toLocaleString(lang)} TL)`).join(' · ')}</Text>
               <Text style={[styles.coinHistoryMuted, isRtl && styles.textRtl]}>{copy.payment}: {order.payment_method === 'subscription' ? copy.subscription : copy.cash}{order.payment_method === 'subscription' ? ` · ${copy.coins}: ${order.membership_coins_spent.toLocaleString(lang)}` : ''}</Text>
               <Text style={[styles.coinHistoryMuted, isRtl && styles.textRtl]}>{copy.subtotal}: {order.subtotal_try.toLocaleString(lang)} TL</Text>
-              <Text style={[styles.coinHistoryMuted, isRtl && styles.textRtl]}>{copy.status}: {statusLabels[order.status] ?? order.status} · {copy.payment}: {paid ? copy.paid : copy.pending} · {t.amountDueAtShop}: {order.amount_due_try.toLocaleString(lang)} TL</Text>
+              <Text style={[styles.coinHistoryMuted, isRtl && styles.textRtl]}>{copy.payment}: {paid ? copy.paid : copy.pending} · {t.amountDueAtShop}: {order.amount_due_try.toLocaleString(lang)} TL</Text>
               {order.handled_by_email || order.payment_confirmed_by_email ? <Text style={[styles.coinHistoryMuted, isRtl && styles.textRtl]}>{copy.handledBy}: {order.handled_by_email || order.payment_confirmed_by_email}</Text> : null}
             </View>;
           })}
@@ -903,7 +895,7 @@ function AppContent() {
         {activeTab === 'history' && !customerProfile && <View style={[styles.membershipBox, styles.centeredSection]}><Text style={[styles.explain, isRtl && styles.textRtl]}>{customerPageCopy[lang].signInHint}</Text><TouchableOpacity style={styles.customerSave} onPress={openCustomerSignIn}><Text style={styles.customerSaveText}>{customerPageCopy[lang].signIn}</Text></TouchableOpacity></View>}
 
         {activeTab === 'menu' && <>
-        <View style={[styles.orderRow, styles.centeredSection, isRtl && styles.rowRtl]}><Text style={[styles.section, isRtl && styles.textRtl]}>{t.menu}</Text><View style={[styles.modeToggle, isRtl && styles.rowRtl]}>{(['pickup', 'delivery'] as const).map((m) => <TouchableOpacity key={m} onPress={() => setMode(m)} style={[styles.modeButton, mode === m && styles.modeActive]}><Text style={[styles.modeText, mode === m && styles.modeTextActive, isRtl && styles.textRtl]}>{t[m]}</Text></TouchableOpacity>)}</View></View>
+        <View style={[styles.orderRow, styles.centeredSection, isRtl && styles.rowRtl]}><Text style={[styles.section, isRtl && styles.textRtl]}>{t.menu}</Text></View>
         {menuStatus === 'loading' && <Text style={[styles.menuState, isRtl && styles.textRtl]}>{t.menuLoading}</Text>}
         {menuStatus === 'error' && <View style={styles.menuStateBox}><Text style={[styles.menuState, isRtl && styles.textRtl]}>{t.menuError}</Text><TouchableOpacity onPress={() => void loadProducts()}><Text style={styles.menuRetry}>{t.retry}</Text></TouchableOpacity></View>}
         {menuStatus === 'empty' && <Text style={[styles.menuState, isRtl && styles.textRtl]}>{t.menuEmpty}</Text>}
@@ -924,11 +916,10 @@ function AppContent() {
         </>}
         </View>
       </ScrollView>
-      {count > 0 && activeTab === 'menu' && <TouchableOpacity style={[styles.cartBar, styles.cartBarFrame, styles.cartBarAboveTabs, isRtl && styles.rowRtl]} onPress={() => selectCustomerTab('cart')}><Text style={[styles.cartLabel, isRtl && styles.textRtl]}>{count} {t.items} · {mode === 'pickup' ? t.pickup : t.delivery}</Text><View style={styles.checkoutButton}><Text style={styles.checkoutButtonText}>{customerPageCopy[lang].cart}</Text></View></TouchableOpacity>}
+      {count > 0 && activeTab === 'menu' && <TouchableOpacity style={[styles.cartBar, styles.cartBarFrame, styles.cartBarAboveTabs, isRtl && styles.rowRtl]} onPress={() => selectCustomerTab('cart')}><Text style={[styles.cartLabel, isRtl && styles.textRtl]}>{count} {t.items} · {t.pickup}</Text><View style={styles.checkoutButton}><Text style={styles.checkoutButtonText}>{customerPageCopy[lang].cart}</Text></View></TouchableOpacity>}
       {!checkout && <CustomerTabBar activeTab={activeTab === 'history' ? 'profile' : activeTab} lang={lang} avatarUrl={customerProfile?.avatarUrl ?? null} onSelect={selectCustomerTab} />}
-      {checkout && <View style={styles.checkoutOverlay}><ScrollView style={[styles.checkoutCard, styles.checkoutCardFrame]} contentContainerStyle={styles.checkoutContent}><TouchableOpacity onPress={() => setCheckout(false)}><Text style={[styles.back, isRtl && styles.textRtl]}>{'‹  '}{t.back}</Text></TouchableOpacity><Text style={[styles.checkoutTitle, isRtl && styles.textRtl]}>{t.checkout}</Text><Text style={[styles.checkoutMode, isRtl && styles.textRtl]}>{mode === 'pickup' ? t.pickup : t.delivery}</Text>
-        {orderId ? <View style={styles.orderConfirmation}><Text style={[styles.orderSuccess, isRtl && styles.textRtl]}>{orderLiveMessage}</Text><Text style={styles.orderNumber}>{t.orderNumber}: {orderId.slice(0, 8).toUpperCase()}</Text><Text style={styles.orderNumber}>{t.amountDueAtShop}: {orderDueAtShop.toLocaleString()} TL</Text></View> : <>
-        {mode === 'delivery' && <TextInput style={[styles.deliveryAddress, isRtl && styles.textRtl]} value={deliveryAddress} onChangeText={setDeliveryAddress} placeholderTextColor="#bcb0a5" placeholder={t.addressLabel} multiline />}
+      {checkout && <View style={styles.checkoutOverlay}><ScrollView style={[styles.checkoutCard, styles.checkoutCardFrame]} contentContainerStyle={styles.checkoutContent}><TouchableOpacity onPress={() => setCheckout(false)}><Text style={[styles.back, isRtl && styles.textRtl]}>{'‹  '}{t.back}</Text></TouchableOpacity><Text style={[styles.checkoutTitle, isRtl && styles.textRtl]}>{t.checkout}</Text><Text style={[styles.checkoutMode, isRtl && styles.textRtl]}>{t.pickup}</Text>
+        {orderId ? <View style={styles.orderConfirmation}><Text style={[styles.orderSuccess, isRtl && styles.textRtl]}>{t.orderSuccess}</Text><Text style={styles.orderNumber}>{t.orderNumber}: {orderId.slice(0, 8).toUpperCase()}</Text><Text style={styles.orderNumber}>{t.amountDueAtShop}: {orderDueAtShop.toLocaleString()} TL</Text></View> : <>
         {activeMembership && count > 0 && !selectedPlan && <View style={paymentStyles.paymentOptions}><Text style={[styles.renewalTitle, isRtl && styles.textRtl]}>{orderMethodText.title}</Text>
           {customerMembership && <Text style={[paymentStyles.paymentBalanceNotice, isRtl && styles.textRtl]}>{canUseMembershipCreditToday ? `${orderMethodText.coinsAvailable}: ${customerMembership.todayRemaining.toLocaleString(lang)} TL · ${customerMembership.todayProductsRemaining} ${orderMethodText.productsRemaining}` : orderMethodText.coinsEmpty}</Text>}
           <TouchableOpacity disabled={!canUseMembershipCreditToday} accessibilityRole="radio" accessibilityState={{ selected: memberOrderMethod === 'subscription', disabled: !canUseMembershipCreditToday }} style={[paymentStyles.paymentOption, memberOrderMethod === 'subscription' && paymentStyles.paymentOptionSelected, !canUseMembershipCreditToday && styles.disabled]} onPress={() => { setMemberOrderMethod('subscription'); setOrderError(''); }}><Text style={[paymentStyles.paymentOptionTitle, isRtl && styles.textRtl]}>{orderMethodText.subscription}</Text><Text style={[paymentStyles.paymentOptionDescription, isRtl && styles.textRtl]}>{canUseMembershipCreditToday ? `${orderMethodText.coinsAvailable}: ${customerMembership?.todayRemaining.toLocaleString(lang)} TL` : orderMethodText.coinsEmpty}</Text></TouchableOpacity>

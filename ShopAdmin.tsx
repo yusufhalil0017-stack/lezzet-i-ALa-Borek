@@ -29,7 +29,7 @@ const copy = {
     paymentMethod: 'Ödeme yöntemi', subscriptionPayment: 'Üyelik bakiyesi', cashPayment: 'Nakit · Üyelik dışı', subscriptionCovered: 'Üyelik bakiyesiyle karşılandı',
     save: 'Değişiklikleri kaydet', saved: 'Kaydedildi', price: 'Fiyat (TL)', daily: 'Günlük ürün hakkı (TL)',
     active: 'Yayında', inactive: 'Gizli', category: 'Kategori', bakery: 'Fırın', dessert: 'Tatlı', drinks: 'İçecek',
-    cancelMembership: 'Üyeliği iptal et', pending: 'Ödeme bekliyor', status: 'Durum', pickup: 'Gel-al', delivery: 'Teslimat',
+    cancelMembership: 'Üyeliği iptal et', pending: 'Ödeme bekliyor', status: 'Durum', pickup: 'Gel-al',
     address: 'Adres', items: 'Ürünler', customer: 'Müşteri', orderNo: 'Sipariş', expires: 'Bitiş', weekly: 'Haftalık', monthly: 'Aylık',
     authRequired: 'Mağazayı yönetmek için işletme sahibi hesabıyla giriş yapın.',
     forgotPassword: 'Şifrenizi mi unuttunuz?', resetTitle: 'Personel şifresini sıfırla', sendReset: 'Sıfırlama e-postası gönder', newPassword: 'Yeni şifre',
@@ -37,7 +37,7 @@ const copy = {
     backToSignIn: 'Girişe dön', invalidCredentials: 'E-posta veya şifre yanlış. Henüz şifre belirlemediyseniz şifremi unuttum seçeneğini kullanın.',
     emailNotConfirmed: 'Bu e-posta henüz doğrulanmadı. Önce Supabase davet e-postasının en yenisini açın.', resetError: 'Sıfırlama e-postası gönderilemedi. E-postayı kontrol edip tekrar deneyin.',
     salesSummary: 'Gelir özeti', todayRevenue: 'Bugün', yesterdayRevenue: 'Dün', weekRevenue: 'Bu hafta', monthRevenue: 'Bu ay', salesNote: 'Yalnızca mağazada alındığı onaylanan ödemeler · Mağaza saati (İstanbul)',
-    home: 'Personel paneli', back: 'Geri', chooseSection: 'Yönetmek istediğiniz bölümü seçin', revenue: 'Gelir ve kasa', ordersDetail: 'Gelen siparişleri inceleyin, ödeme ve hazırlık durumunu yönetin', revenueDetail: 'Bugün, dün, bu hafta ve bu ay tahsil edilen tutarlar', productsDetail: 'Ürün adlarını, fiyatları ve görünürlüğü düzenleyin', membershipsDetail: 'Her üyeyi, bakiyesini ve faturalarını inceleyin', customerHistory: 'Müşteri sipariş geçmişi', customerHistoryDetail: 'Üye olmayan müşterilerin faturalarını ve ödeme yöntemlerini inceleyin', plansDetail: 'Haftalık ve aylık paket fiyatlarını düzenleyin', newOrders: 'Yeni sipariş',
+    home: 'Personel paneli', back: 'Geri', chooseSection: 'Yönetmek istediğiniz bölümü seçin', revenue: 'Gelir ve kasa', ordersDetail: 'Gelen siparişleri inceleyin, mağaza ödemesini onaylayın', revenueDetail: 'Bugün, dün, bu hafta ve bu ay tahsil edilen tutarlar', productsDetail: 'Ürün adlarını, fiyatları ve görünürlüğü düzenleyin', membershipsDetail: 'Her üyeyi, bakiyesini ve faturalarını inceleyin', customerHistory: 'Müşteri sipariş geçmişi', customerHistoryDetail: 'Üye olmayan müşterilerin faturalarını ve ödeme yöntemlerini inceleyin', plansDetail: 'Haftalık ve aylık paket fiyatlarını düzenleyin', newOrders: 'Yeni sipariş',
     staff: 'Personel erişimi', staffDetail: 'Yetkili işletme sahibi hesabı', staffEmail: 'Personelin e-posta adresi', searchStaff: 'Personel ara', addStaff: 'Personel davet et', roleOwner: 'İşletme sahibi', roleStaff: 'Personel', removeStaff: 'Erişimi kaldır', removeStaffConfirm: 'Bu kişinin mağaza erişimi kaldırılacak. Auth/müşteri hesabı silinmez.', staffInvited: 'Davet gönderildi. Personelden e-postasını kontrol etmesini isteyin.', staffAdded: 'Personel erişimi eklendi.', staffRemoved: 'Mağaza erişimi kaldırıldı.', noStaff: 'Personel hesabı yok.', staffExists: 'Bu hesap zaten personel erişimine sahip.', ownerProtected: 'İşletme sahibinin erişimi buradan kaldırılamaz.', noStaffMatch: 'Eşleşen personel bulunamadı.',
     membershipSummary: 'Üyelik özeti', totalMemberships: 'Toplam kayıt', activeMembershipCount: 'Aktif', pendingMembershipCount: 'Ödeme bekliyor', otherMembershipCount: 'Tamamlanmış veya iptal edilmiş', startedAt: 'Başlangıç', requestedAt: 'Talep tarihi',
   },
@@ -50,7 +50,7 @@ const copy = {
     paymentMethod: 'طريقة الطلب', subscriptionPayment: 'رصيد الاشتراك', cashPayment: 'نقدًا · خارج الاشتراك', subscriptionCovered: 'مغطى برصيد الاشتراك',
     save: 'حفظ التغييرات', saved: 'تم الحفظ', price: 'السعر (TL)', daily: 'رصيد المنتجات اليومي (TL)',
     active: 'ظاهر للعملاء', inactive: 'مخفي', category: 'القسم', bakery: 'مخبوزات', dessert: 'حلويات', drinks: 'مشروبات',
-    cancelMembership: 'إلغاء الاشتراك', pending: 'بانتظار الدفع', status: 'الحالة', pickup: 'استلام', delivery: 'توصيل',
+    cancelMembership: 'إلغاء الاشتراك', pending: 'بانتظار الدفع', status: 'الحالة', pickup: 'استلام',
     address: 'العنوان', items: 'المنتجات', customer: 'العميل', orderNo: 'الطلب', expires: 'ينتهي', weekly: 'أسبوعي', monthly: 'شهري',
     authRequired: 'لإدارة المحل، سجّل الدخول بحساب المالك.',
     forgotPassword: 'نسيت كلمة المرور؟', resetTitle: 'إعادة تعيين كلمة مرور الموظف', sendReset: 'إرسال رابط التعيين', newPassword: 'كلمة المرور الجديدة',
@@ -58,7 +58,7 @@ const copy = {
     backToSignIn: 'العودة لتسجيل الدخول', invalidCredentials: 'البريد أو كلمة المرور غير صحيحين. إذا لم تعيّن كلمة مرور، استخدم «نسيت كلمة المرور؟».',
     emailNotConfirmed: 'لم يتم تأكيد هذا البريد بعد. افتح أحدث رسالة دعوة من Supabase أولًا.', resetError: 'تعذر إرسال رابط التعيين. تحقق من البريد وحاول مجددًا.',
     salesSummary: 'ملخص الإيرادات', todayRevenue: 'إيراد اليوم', yesterdayRevenue: 'إيراد أمس', weekRevenue: 'إيراد هذا الأسبوع', monthRevenue: 'إيراد هذا الشهر', salesNote: 'يشمل فقط المبالغ التي أكد الموظف استلامها في المحل · توقيت المحل (إسطنبول)',
-    home: 'لوحة الموظف الرئيسية', back: 'رجوع', chooseSection: 'اختر القسم الذي تريد إدارته', revenue: 'الإيرادات والصندوق', ordersDetail: 'راجع الطلبات الواردة وأكد الدفع وتابع التحضير', revenueDetail: 'المبالغ المقبوضة اليوم وأمس وهذا الأسبوع وهذا الشهر', productsDetail: 'عدّل أسماء المنتجات وأسعارها وظهورها للعملاء', membershipsDetail: 'راجع المشتركين والرصيد والفواتير حسب كل عميل', customerHistory: 'سجل طلبات العملاء', customerHistoryDetail: 'افتح ملف كل عميل عادي وراجع فواتيره وطرق الدفع', plansDetail: 'عدّل أسعار الباقات الأسبوعية والشهرية', newOrders: 'طلبات جديدة',
+    home: 'لوحة الموظف الرئيسية', back: 'رجوع', chooseSection: 'اختر القسم الذي تريد إدارته', revenue: 'الإيرادات والصندوق', ordersDetail: 'راجع الطلبات الواردة وأكد الدفع', revenueDetail: 'المبالغ المقبوضة اليوم وأمس وهذا الأسبوع وهذا الشهر', productsDetail: 'عدّل أسماء المنتجات وأسعارها وظهورها للعملاء', membershipsDetail: 'راجع المشتركين والرصيد والفواتير حسب كل عميل', customerHistory: 'سجل طلبات العملاء', customerHistoryDetail: 'افتح ملف كل عميل عادي وراجع فواتيره وطرق الدفع', plansDetail: 'عدّل أسعار الباقات الأسبوعية والشهرية', newOrders: 'طلبات جديدة',
     staff: 'إدارة الموظفين', staffDetail: 'حساب المالك المخوّل بإدارة المحل', staffEmail: 'البريد الإلكتروني للموظف', searchStaff: 'ابحث عن موظف', addStaff: 'دعوة موظف', roleOwner: 'المالك', roleStaff: 'موظف', removeStaff: 'إزالة الصلاحية', removeStaffConfirm: 'ستُزال صلاحية إدارة المحل. لن يُحذف حساب Auth أو حساب العميل.', staffInvited: 'أُرسلت الدعوة. اطلب من الموظف التحقق من بريده.', staffAdded: 'تمت إضافة صلاحية الموظف.', staffRemoved: 'أُزيلت صلاحية المحل.', noStaff: 'لا يوجد موظفون مسجلون.', staffExists: 'هذا الحساب لديه صلاحية بالفعل.', ownerProtected: 'لا يمكن إزالة صلاحية المالك.', noStaffMatch: 'لا يوجد موظفون مطابقون للبحث.',
     membershipSummary: 'ملخص الاشتراكات', totalMemberships: 'إجمالي السجلات', activeMembershipCount: 'فعّالة', pendingMembershipCount: 'بانتظار الدفع', otherMembershipCount: 'منتهية أو ملغاة', startedAt: 'تاريخ البدء', requestedAt: 'تاريخ الطلب',
   },
@@ -71,7 +71,7 @@ const copy = {
     paymentMethod: 'Payment method', subscriptionPayment: 'Membership credit', cashPayment: 'Cash · outside membership', subscriptionCovered: 'Covered by membership credit',
     save: 'Save changes', saved: 'Saved', price: 'Price (TL)', daily: 'Daily product allowance (TL)',
     active: 'Visible', inactive: 'Hidden', category: 'Category', bakery: 'Bakery', dessert: 'Desserts', drinks: 'Drinks',
-    cancelMembership: 'Cancel membership', pending: 'Awaiting payment', status: 'Status', pickup: 'Pickup', delivery: 'Delivery',
+    cancelMembership: 'Cancel membership', pending: 'Awaiting payment', status: 'Status', pickup: 'Pickup',
     address: 'Address', items: 'Items', customer: 'Customer', orderNo: 'Order', expires: 'Expires', weekly: 'Weekly', monthly: 'Monthly',
     authRequired: 'Sign in with the owner account to manage the shop.',
     forgotPassword: 'Forgot password?', resetTitle: 'Reset staff password', sendReset: 'Send reset email', newPassword: 'New password',
@@ -79,14 +79,13 @@ const copy = {
     backToSignIn: 'Back to sign in', invalidCredentials: 'Email or password is incorrect. If you have not set a password, use Forgot password.',
     emailNotConfirmed: 'This email is not confirmed yet. Open the latest Supabase invitation email first.', resetError: 'Could not send the reset email. Check the email and try again.',
     salesSummary: 'Sales summary', todayRevenue: 'Today', yesterdayRevenue: 'Yesterday', weekRevenue: 'This week', monthRevenue: 'This month', salesNote: 'Only payments confirmed as received at the shop · Shop time (Istanbul)',
-    home: 'Staff dashboard', back: 'Back', chooseSection: 'Choose a section to manage', revenue: 'Revenue and till', ordersDetail: 'Review incoming orders, confirm shop payment, and update preparation status', revenueDetail: 'Collected amounts today, yesterday, this week, and this month', productsDetail: 'Edit product names, prices, and customer visibility', membershipsDetail: 'Review each subscriber, their balance, and invoices', customerHistory: 'Customer Order History', customerHistoryDetail: 'Open each non-member customer file and review invoices and payment methods', plansDetail: 'Edit weekly and monthly plan prices', newOrders: 'New orders',
+    home: 'Staff dashboard', back: 'Back', chooseSection: 'Choose a section to manage', revenue: 'Revenue and till', ordersDetail: 'Review incoming orders, confirm shop payment, and confirm shop payment', revenueDetail: 'Collected amounts today, yesterday, this week, and this month', productsDetail: 'Edit product names, prices, and customer visibility', membershipsDetail: 'Review each subscriber, their balance, and invoices', customerHistory: 'Customer Order History', customerHistoryDetail: 'Open each non-member customer file and review invoices and payment methods', plansDetail: 'Edit weekly and monthly plan prices', newOrders: 'New orders',
     staff: 'Staff access', staffDetail: 'Authorized owner account', staffEmail: 'Staff email address', searchStaff: 'Search staff', addStaff: 'Invite staff', roleOwner: 'Owner', roleStaff: 'Staff', removeStaff: 'Remove access', removeStaffConfirm: 'This removes shop access. The Auth/customer account will not be deleted.', staffInvited: 'Invitation sent. Ask the employee to check their email.', staffAdded: 'Staff access added.', staffRemoved: 'Shop access removed.', noStaff: 'No staff accounts.', staffExists: 'This account already has shop access.', ownerProtected: 'Owner access cannot be removed here.', noStaffMatch: 'No staff match your search.',
     membershipSummary: 'Membership summary', totalMemberships: 'Total records', activeMembershipCount: 'Active', pendingMembershipCount: 'Awaiting payment', otherMembershipCount: 'Expired or cancelled', startedAt: 'Started', requestedAt: 'Requested',
   },
 } as const;
 
 const categories: ShopProduct['category'][] = ['bakery', 'dessert', 'drinks'];
-const orderStatuses = ['new', 'confirmed', 'preparing', 'ready', 'out_for_delivery', 'completed', 'cancelled'];
 const nutritionAdminCopy = {
   tr: { edit: 'Besin değerlerini düzenle', hide: 'Besin değerlerini gizle', basis: 'Porsiyon temeli (ör. 100 g veya 1 adet)', note: 'Bu başlangıç değerleri tahminidir. Kesin değerler için tarif veya ürün etiketini kontrol edin.' },
   ar: { edit: 'إدخال المعلومات الغذائية', hide: 'إخفاء المعلومات الغذائية', basis: 'أساس الحصة (مثل 100 غ أو قطعة واحدة)', note: 'هذه قيم تقديرية أولية. راجع الوصفة أو الملصق الغذائي لمعرفة القيم الدقيقة.' },
@@ -399,7 +398,7 @@ export default function ShopAdmin({ visible, onClose, lang, passwordSetup = fals
     <Text style={styles.body}>{t.paymentMethod}: {order.payment_method === 'subscription' ? paymentText.subscription : paymentText.cash}{order.payment_method === 'subscription' ? ` · ${coinText.spent}: ${(order.membership_coins_spent ?? 0).toLocaleString(lang)} Coins` : ''}</Text>
     <Text style={styles.body}>{coinText.subtotal}: {order.subtotal_try.toLocaleString(lang)} TL</Text>
     <Text style={styles.body}>{coinText.paymentStatus}: {order.shop_payment_confirmed_at || (order.payment_method === 'subscription' && order.amount_due_try === 0) ? coinText.paid : coinText.unpaid} · {t.due}: {order.amount_due_try.toLocaleString(lang)} TL</Text>
-    <Text style={styles.muted}>{t.status}: {statusLabel[order.status as keyof typeof statusLabel] ?? order.status}{order.handled_by_email || order.payment_confirmed_by_email ? ` · ${coinText.processedBy}: ${order.handled_by_email || order.payment_confirmed_by_email}` : ''}{order.shop_last_handled_at ? ` · ${new Date(order.shop_last_handled_at).toLocaleString(lang)}` : ''}</Text>
+    <Text style={styles.muted}>{order.handled_by_email || order.payment_confirmed_by_email ? ` · ${coinText.processedBy}: ${order.handled_by_email || order.payment_confirmed_by_email}` : ''}{order.shop_last_handled_at ? ` · ${new Date(order.shop_last_handled_at).toLocaleString(lang)}` : ''}</Text>
   </View>) : <Text style={styles.muted}>{coinText.noCustomerOrders}</Text>;
 
   const confirmMembershipCancellation = async () => {
@@ -453,15 +452,6 @@ export default function ShopAdmin({ visible, onClose, lang, passwordSetup = fals
   const membershipStatusLabel = (status: string) => status === 'active' ? t.activeMembershipCount
     : status === 'pending' ? t.pending : status === 'expired' ? t.otherMembershipCount
       : status === 'cancelled' ? t.otherMembershipCount : status;
-  const statusLabel = useMemo(() => ({
-    new: lang === 'ar' ? 'جديد' : lang === 'tr' ? 'Yeni' : 'New',
-    confirmed: lang === 'ar' ? 'مؤكد' : lang === 'tr' ? 'Onaylandı' : 'Confirmed',
-    preparing: lang === 'ar' ? 'قيد التحضير' : lang === 'tr' ? 'Hazırlanıyor' : 'Preparing',
-    ready: lang === 'ar' ? 'جاهز' : lang === 'tr' ? 'Hazır' : 'Ready',
-    out_for_delivery: lang === 'ar' ? 'خرج للتوصيل' : lang === 'tr' ? 'Kurye yolda' : 'Out for delivery',
-    completed: lang === 'ar' ? 'مكتمل' : lang === 'tr' ? 'Tamamlandı' : 'Completed',
-    cancelled: lang === 'ar' ? 'ملغي' : lang === 'tr' ? 'İptal edildi' : 'Cancelled',
-  }), [lang]);
 
   return <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
     <SafeAreaProvider>
@@ -525,7 +515,6 @@ export default function ShopAdmin({ visible, onClose, lang, passwordSetup = fals
               <View style={styles.homeCardText}>
                 <Text style={[styles.homeCardTitle, isRtl && styles.textRtl]}>{title}</Text>
                 <Text style={[styles.homeCardDetail, isRtl && styles.textRtl]}>{detail}</Text>
-                {id === 'orders' && <Text style={styles.homeCardBadge}>{t.newOrders}: {orders.filter((order) => order.status === 'new').length}</Text>}
               </View>
               <Text style={styles.homeCardArrow}>{isRtl ? '‹' : '›'}</Text>
             </TouchableOpacity>)}
@@ -537,14 +526,11 @@ export default function ShopAdmin({ visible, onClose, lang, passwordSetup = fals
             <Text style={[styles.body, isRtl && styles.textRtl]}>{t.customer}: {order.customer.full_name}</Text>
             {order.customer.phone ? <Text style={styles.body} selectable>{order.customer.phone}</Text> : null}
             {order.customer.email ? <Text style={styles.body} selectable>{order.customer.email}</Text> : null}
-            <Text style={[styles.body, isRtl && styles.textRtl]}>{order.fulfillment === 'delivery' ? t.delivery : t.pickup}{order.delivery_address ? ` · ${order.delivery_address}` : ''}</Text>
             <Text style={[styles.body, isRtl && styles.textRtl]}>{t.items}: {order.items.map((item) => `${item.quantity}× ${item.item_name}`).join('، ')}</Text>
             <Text style={styles.money}>{t.due}: {order.amount_due_try.toLocaleString()} TL</Text>
             <Text style={[styles.body, isRtl && styles.textRtl]}>{t.paymentMethod}: {order.payment_method === 'subscription' ? paymentText.subscription : paymentText.cash}</Text>
             {order.payment_method === 'subscription' ? <Text style={[styles.body, isRtl && styles.textRtl]}>{coinText.spent}: {(order.membership_coins_spent ?? 0).toLocaleString(lang)} Coins</Text> : null}
             {order.payment_method === 'subscription' && order.amount_due_try === 0 ? <Text style={styles.saved}>{paymentText.covered}</Text> : order.shop_payment_confirmed_at ? <Text style={styles.saved}>{t.paid}</Text> : <TouchableOpacity disabled={busy} style={styles.secondary} onPress={() => void mutate(() => updateShopOrder(order.id, order.status, true))}><Text style={styles.secondaryText}>{t.paymentReceived}</Text></TouchableOpacity>}
-            <Text style={styles.muted}>{t.status}: {statusLabel[order.status as keyof typeof statusLabel] ?? order.status}</Text>
-            <View style={[styles.statusRow, isRtl && styles.rtl]}>{orderStatuses.map((status) => <TouchableOpacity key={status} disabled={busy || status === order.status} style={[styles.statusChip, status === order.status && styles.statusChipSelected]} onPress={() => void mutate(() => updateShopOrder(order.id, status, false))}><Text style={[styles.statusChipText, status === order.status && styles.statusChipTextSelected]}>{statusLabel[status as keyof typeof statusLabel]}</Text></TouchableOpacity>)}</View>
           </View>) : <Text style={styles.empty}>{t.noOrders}</Text>}
           </>}
 
