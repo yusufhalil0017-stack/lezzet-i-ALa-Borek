@@ -4,7 +4,7 @@ import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-
 import * as ImagePicker from 'expo-image-picker';
 import * as Linking from 'expo-linking';
 import { BlurView } from 'expo-blur';
-import { createCustomerAccount, deleteCustomerAccount, fetchCustomerAccountProfile, finishCustomerAuthCallback, resendCustomerConfirmation, saveCustomerAccountProfile, sendCustomerPasswordReset, signInCustomerAccount, signOutCustomerAccount, updateCustomerEmail, updateCustomerPassword, uploadCustomerAvatar, type CustomerAccountProfile } from './lib/customerAccounts';
+import { completeCustomerProfile, createCustomerAccount, deleteCustomerAccount, fetchCustomerAccountProfile, finishCustomerAuthCallback, resendCustomerConfirmation, saveCustomerAccountProfile, sendCustomerPasswordReset, signInCustomerAccount, signOutCustomerAccount, updateCustomerEmail, updateCustomerPassword, uploadCustomerAvatar, type CustomerAccountProfile } from './lib/customerAccounts';
 import { registerCustomerPushDevice, unregisterCustomerPushDevice } from './lib/pushNotifications';
 import { customerSupabase } from './lib/supabase';
 import { finishShopAdminAuthCallback } from './lib/shopAdmin';
@@ -154,6 +154,7 @@ function AppContent() {
   const [customerPhone, setCustomerPhone] = useState('');
   const [customerPassword, setCustomerPassword] = useState('');
   const [customerAccountMode, setCustomerAccountMode] = useState<'signup' | 'signin'>('signup');
+  const [customerProfileSetup, setCustomerProfileSetup] = useState(false);
   const [customerPasswordMode, setCustomerPasswordMode] = useState<'normal' | 'update'>('normal');
   const [accountMessage, setAccountMessage] = useState('');
   const [customerConsent, setCustomerConsent] = useState(false);
@@ -446,6 +447,17 @@ function AppContent() {
     } finally { setSavingCustomer(false); }
   };
   const saveCustomerDetails = async () => {
+    if (customerProfileSetup) {
+      if (!customerName.trim() || !customerConsent) { setCustomerError(c.error); return; }
+      setCustomerError(''); setSavingCustomer(true);
+      try {
+        const profile = await completeCustomerProfile(customerName, customerPhone);
+        setCustomerProfileSetup(false);
+        await finishCustomerLogin(profile);
+      } catch { setCustomerError(c.saveError); }
+      finally { setSavingCustomer(false); }
+      return;
+    }
     if (customerPasswordMode === 'update') {
       if (customerPassword.length < 6) { setCustomerError(authText.resetHint); return; }
       setCustomerError(''); setAccountMessage(''); setSavingCustomer(true);
@@ -482,7 +494,10 @@ function AppContent() {
         await finishCustomerLogin(result.profile);
       }
     } catch (error) {
-      const message = error instanceof Error ? error.message.toLowerCase() : '';
+      const message = error && typeof error === 'object' && 'message' in error ? String(error.message).toLowerCase() : '';
+      if (message.includes('customer_profile_setup_required') || message.includes('customer_name_required') || message.includes('contact_consent_required')) {
+        setCustomerProfileSetup(true); setCustomerConsent(false); setCustomerError(''); setAccountMessage(''); setCustomerPassword(''); return;
+      }
       setResendConfirmationAvailable(message.includes('email not confirmed'));
       setCustomerError(message.includes('public_auth_redirect_required')
         ? lang === 'ar' ? 'رابط التطبيق الحالي محلي (localhost)، لذلك لن يعمل رابط التأكيد على الهاتف. افتح رابط Web العام من Expo ثم أنشئ الحساب مجددًا.'
@@ -946,6 +961,15 @@ function AppContent() {
               <Text style={[styles.customerMessage, styles.privacyBody, isRtl && styles.textRtl]}>{c.privacyBody}</Text>
               <TouchableOpacity onPress={() => void Linking.openURL(PRIVACY_POLICY_URL)}><Text style={[styles.privacyLink, isRtl && styles.textRtl]}>{c.fullPolicy}</Text></TouchableOpacity>
               <TouchableOpacity style={styles.customerSave} onPress={() => setPrivacyVisible(false)}><Text style={styles.customerSaveText}>{t.back}</Text></TouchableOpacity>
+            </> : customerProfileSetup ? <>
+              <Text style={[styles.customerTitle, isRtl && styles.textRtl]}>{lang === 'ar' ? 'أكمل ملفك الشخصي' : lang === 'tr' ? 'Profilini tamamla' : 'Complete your profile'}</Text>
+              <View style={styles.customerField}><Text style={[styles.customerFieldLabel, isRtl && styles.textRtl]}>{c.name}</Text><TextInput style={[styles.customerInput, styles.customerAuthInput]} value={customerName} onChangeText={setCustomerName} accessibilityLabel={c.name} placeholder={c.name} /></View>
+              <View style={styles.customerField}><Text style={[styles.customerFieldLabel, isRtl && styles.textRtl]}>{c.phone}</Text><TextInput style={[styles.customerInput, styles.customerAuthInput]} value={customerPhone} onChangeText={setCustomerPhone} accessibilityLabel={c.phone} placeholder={c.phone} keyboardType="phone-pad" /></View>
+              <TouchableOpacity onPress={() => setPrivacyVisible(true)}><Text style={styles.privacyLink}>{c.privacyLink}</Text></TouchableOpacity>
+              <TouchableOpacity style={[styles.consentRow, isRtl && styles.rowRtl]} onPress={() => setCustomerConsent(!customerConsent)}><View style={styles.checkbox}>{customerConsent ? <Text style={styles.checkmark}>✓</Text> : null}</View><Text style={[styles.consentText, isRtl && styles.textRtl]}>{c.consent}</Text></TouchableOpacity>
+              {customerError ? <Text style={styles.customerError}>{customerError}</Text> : null}
+              <TouchableOpacity disabled={savingCustomer} style={styles.customerSave} onPress={saveCustomerDetails}><Text style={styles.customerSaveText}>{savingCustomer ? '…' : c.save}</Text></TouchableOpacity>
+              <TouchableOpacity style={styles.customerSkip} onPress={() => { setCustomerProfileSetup(false); dismissCustomerPrompt(); }}><Text style={styles.customerSkipText}>{c.skip}</Text></TouchableOpacity>
             </> : customerPasswordMode === 'update' ? <>
               <Text style={[styles.customerTitle, isRtl && styles.textRtl]}>{authText.resetTitle}</Text>
               <Text style={[styles.customerMessage, isRtl && styles.textRtl]}>{authText.resetHint}</Text>
