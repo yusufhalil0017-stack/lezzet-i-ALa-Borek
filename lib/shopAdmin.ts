@@ -1,7 +1,7 @@
 import * as Linking from 'expo-linking';
 import { Platform } from 'react-native';
 import type { User } from '@supabase/supabase-js';
-import { supabase } from './supabase';
+import { customerSupabase as supabase } from './supabase';
 import { emptyNutritionFacts, normalizeNutritionFacts, type NutritionFacts } from './nutrition';
 import { fetchShopMembershipCoinHistory, type MembershipCoinOrder } from './membershipCoins';
 

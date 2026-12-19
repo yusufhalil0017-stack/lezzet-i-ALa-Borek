@@ -38,7 +38,7 @@ async function registerPushDevice(client: typeof supabase, language: 'ar' | 'tr'
 }
 
 export const registerCustomerPushDevice = (language: 'ar' | 'tr' | 'en') => registerPushDevice(customerSupabase, language);
-export const registerStaffPushDevice = (language: 'ar' | 'tr' | 'en') => registerPushDevice(supabase, language);
+export const registerStaffPushDevice = (language: 'ar' | 'tr' | 'en') => registerPushDevice(customerSupabase, language);
 
 async function unregisterPushDevice(client: typeof supabase, token: string | null) {
   if (!client || !token) return;
@@ -47,4 +47,4 @@ async function unregisterPushDevice(client: typeof supabase, token: string | nul
 }
 
 export const unregisterCustomerPushDevice = (token: string | null) => unregisterPushDevice(customerSupabase, token);
-export const unregisterStaffPushDevice = (token: string | null) => unregisterPushDevice(supabase, token);
+export const unregisterStaffPushDevice = (token: string | null) => unregisterPushDevice(customerSupabase, token);

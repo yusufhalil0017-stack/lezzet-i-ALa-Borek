@@ -7,7 +7,7 @@ import { BlurView } from 'expo-blur';
 import { completeCustomerProfile, createCustomerAccount, deleteCustomerAccount, fetchCustomerAccountProfile, finishCustomerAuthCallback, resendCustomerConfirmation, saveCustomerAccountProfile, sendCustomerPasswordReset, signInCustomerAccount, signOutCustomerAccount, updateCustomerEmail, updateCustomerPassword, uploadCustomerAvatar, type CustomerAccountProfile } from './lib/customerAccounts';
 import { registerCustomerPushDevice, unregisterCustomerPushDevice } from './lib/pushNotifications';
 import { customerSupabase } from './lib/supabase';
-import { finishShopAdminAuthCallback } from './lib/shopAdmin';
+import { fetchShopAdminRole, finishShopAdminAuthCallback } from './lib/shopAdmin';
 import { fetchMenuProducts, type MenuProduct } from './lib/products';
 import { submitCustomerOrder } from './lib/orders';
 import { fetchCustomerMembership, type CustomerMembership } from './lib/memberships';
@@ -180,6 +180,9 @@ function AppContent() {
   const [memberOrderMethod, setMemberOrderMethod] = useState<'subscription' | 'cash' | null>(null);
   const [shopAdminVisible, setShopAdminVisible] = useState(false);
   const [shopAdminPasswordSetup, setShopAdminPasswordSetup] = useState(false);
+  const [isShopOwner, setIsShopOwner] = useState(false);
+  const shopOwnerCheck = useRef(0);
+  const shopSessionUser = useRef<string | null>(null);
   const isRtl = lang === 'ar';
   const t = words[lang];
   const c = customerWords[lang];
@@ -264,6 +267,47 @@ function AppContent() {
   useEffect(() => {
     const client = customerSupabase;
     if (!client) return;
+    let active = true;
+    const checkRole = (userId: string | null) => {
+      const generation = ++shopOwnerCheck.current;
+      if (shopSessionUser.current !== userId) {
+        shopSessionUser.current = userId;
+        setIsShopOwner(false);
+        setShopAdminVisible(false);
+      }
+      if (!userId) return;
+      // Supabase auth callbacks must return before making another client request.
+      setTimeout(() => {
+        if (!active || generation !== shopOwnerCheck.current) return;
+        void fetchShopAdminRole().then(() => {
+          if (active && generation === shopOwnerCheck.current) setIsShopOwner(true);
+        }).catch(() => {
+          if (active && generation === shopOwnerCheck.current) {
+            setIsShopOwner(false);
+            setShopAdminVisible(false);
+          }
+        });
+      }, 0);
+    };
+    const { data } = client.auth.onAuthStateChange((_event, session) => checkRole(session?.user.id ?? null));
+    const timer = setInterval(() => checkRole(shopSessionUser.current), 30000);
+    return () => { active = false; clearInterval(timer); data.subscription.unsubscribe(); };
+  }, []);
+
+  const openShopManagement = async () => {
+    const generation = shopOwnerCheck.current;
+    try {
+      await fetchShopAdminRole();
+      if (generation === shopOwnerCheck.current && shopSessionUser.current) setShopAdminVisible(true);
+    } catch {
+      setIsShopOwner(false);
+      setShopAdminVisible(false);
+    }
+  };
+
+  useEffect(() => {
+    const client = customerSupabase;
+    if (!client) return;
     let alive = true;
     const restoreSession = async () => {
       const { data } = await client.auth.getSession();
@@ -299,9 +343,10 @@ function AppContent() {
       if (isStaffPasswordFlow) {
         try {
           await finishShopAdminAuthCallback(url);
-          if (alive) { setShopAdminPasswordSetup(true); setShopAdminVisible(true); }
+          await fetchShopAdminRole();
+          if (alive) { setIsShopOwner(true); setShopAdminPasswordSetup(true); setShopAdminVisible(true); }
         } catch {
-          if (alive) { setShopAdminPasswordSetup(false); setShopAdminVisible(true); }
+          if (alive) { setShopAdminPasswordSetup(false); setShopAdminVisible(false); }
         } finally {
           if (Platform.OS === 'web' && typeof window !== 'undefined') {
             window.history.replaceState({}, document.title, window.location.pathname);
@@ -762,7 +807,7 @@ function AppContent() {
           <Text style={styles.addressTitle}>LEZZET-İ ÂLÂ BÖREK</Text>
           <Text style={[styles.addressText, isRtl && styles.textRtl]}>{t.address}</Text>
           <Text style={[styles.addressText, isRtl && styles.textRtl]}>WhatsApp · 0539 129 99 54</Text>
-          <TouchableOpacity accessibilityRole="button" style={styles.adminLink} onPress={() => setShopAdminVisible(true)}><Text style={styles.adminLinkText}>{lang === 'ar' ? 'دخول الموظفين' : lang === 'tr' ? 'Personel girişi' : 'Staff sign in'}</Text></TouchableOpacity>
+          {isShopOwner && <TouchableOpacity accessibilityRole="button" style={styles.adminLink} onPress={() => void openShopManagement()}><Text style={styles.adminLinkText}>{lang === 'ar' ? 'إدارة المطعم' : lang === 'tr' ? 'Mağaza yönetimi' : 'Shop management'}</Text></TouchableOpacity>}
         </View>
         </>}
 
@@ -1111,7 +1156,7 @@ function AppContent() {
           </ScrollView>
         </View>
       </Modal>
-      <ShopAdmin visible={shopAdminVisible} onClose={() => setShopAdminVisible(false)} lang={lang} passwordSetup={shopAdminPasswordSetup} onPasswordSetupComplete={() => setShopAdminPasswordSetup(false)} />
+      <ShopAdmin visible={isShopOwner && shopAdminVisible} onClose={() => setShopAdminVisible(false)} lang={lang} passwordSetup={shopAdminPasswordSetup} onPasswordSetupComplete={() => setShopAdminPasswordSetup(false)} />
     </SafeAreaView>
   );
 }

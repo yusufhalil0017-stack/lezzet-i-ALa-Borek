@@ -3,7 +3,7 @@ import { ActivityIndicator, Alert, Image, Modal, Platform, RefreshControl, Scrol
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import type { User } from '@supabase/supabase-js';
-import { supabase } from './lib/supabase';
+import { customerSupabase as supabase } from './lib/supabase';
 import { registerStaffPushDevice, unregisterStaffPushDevice } from './lib/pushNotifications';
 import { emptyNutritionFacts, nutritionFields } from './lib/nutrition';
 import { getProductImage } from './lib/productImages';
