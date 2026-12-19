@@ -9,8 +9,8 @@ import { emptyNutritionFacts, nutritionFields } from './lib/nutrition';
 import { getProductImage } from './lib/productImages';
 import { usePullToRefresh } from './lib/usePullToRefresh';
 import {
-  createShopProduct, fetchShopAdminRole, fetchShopMemberships, fetchShopOrders, fetchShopPlans, fetchShopProducts,
-  getShopAdminAuthRedirectUrl, signInShopAdmin, signOutShopAdmin, updateShopMembership, updateShopOrder,
+  archiveShopMembership, createShopProduct, fetchShopAdminRole, fetchShopMemberships, fetchShopOrders, fetchShopPlans, fetchShopProducts,
+  getShopAdminAuthRedirectUrl, signInShopAdmin, signOutShopAdmin, updateShopOrder,
   updateShopPlan, updateShopProduct, uploadShopProductImage, fetchShopSalesSummary, fetchShopMembershipSummary,
   type ShopSalesSummary, type ShopMembershipSummary, type ShopMembership, type ShopOrder,
   type ShopPlan, type ShopProduct, type ShopAdminRole,
@@ -116,12 +116,19 @@ const membershipUiCopy = {
   en: { all: 'All', weekly: 'Weekly', monthly: 'Monthly', search: 'Search members', invoices: 'Customer invoices', openInvoices: 'View invoices and details', back: 'Back to members', cancel: 'Cancel membership', chooseCancel: 'Choose the customer whose membership to cancel', confirmTitle: 'Cancel this membership?', confirmBody: 'This will cancel the selected customer’s membership.', confirm: 'Yes, cancel membership', cancelBack: 'Go back', noMatch: 'No matching members.' },
 } as const;
 
+const membershipCardCopy = {
+  en: { code: 'Membership code', delete: 'Delete membership', title: 'Delete this membership?', body: 'The membership will be removed from this list. The customer account and invoices will be kept. The customer can still order with cash.', confirm: 'Delete membership', select: 'Choose a membership to delete', details: 'View invoices and details' },
+  ar: { code: 'كود العضوية', delete: 'حذف العضوية', title: 'هل تريد حذف العضوية؟', body: 'ستُزال العضوية من القائمة. سيبقى حساب العميل وفواتيره، ويمكنه الطلب نقدًا.', confirm: 'تأكيد حذف العضوية', select: 'اختر العضوية التي تريد حذفها', details: 'عرض الفواتير والتفاصيل' },
+  tr: { code: 'Üyelik kodu', delete: 'Üyeliği sil', title: 'Üyelik silinsin mi?', body: 'Üyelik listeden kaldırılır. Müşteri hesabı ve faturaları korunur. Müşteri nakit sipariş vermeye devam edebilir.', confirm: 'Üyeliği sil', select: 'Silinecek üyeliği seçin', details: 'Faturaları ve ayrıntıları aç' },
+} as const;
+
 export default function ShopAdmin({ visible, onClose, lang, passwordSetup = false, onPasswordSetupComplete }: { visible: boolean; onClose: () => void; lang: Lang; passwordSetup?: boolean; onPasswordSetupComplete?: () => void }) {
   const { width: windowWidth } = useWindowDimensions();
   const t = copy[lang];
   const nutritionText = nutritionAdminCopy[lang];
   const productText = productEditorCopy[lang];
   const membershipText = membershipUiCopy[lang];
+  const memberCardText = membershipCardCopy[lang];
   const coinText = coinAdminCopy[lang];
   const paymentText = { cash: t.cashPayment, subscription: t.subscriptionPayment, covered: t.subscriptionCovered };
   const isRtl = lang === 'ar';
@@ -152,8 +159,8 @@ export default function ShopAdmin({ visible, onClose, lang, passwordSetup = fals
   const [selectedInvoiceCustomerId, setSelectedInvoiceCustomerId] = useState<string | null>(null);
   const [membershipSearch, setMembershipSearch] = useState('');
   const [membershipPlanFilter, setMembershipPlanFilter] = useState<'all' | 'weekly' | 'monthly'>('all');
-  const [cancelMembershipMode, setCancelMembershipMode] = useState(false);
   const [membershipToCancel, setMembershipToCancel] = useState<ShopMembership | null>(null);
+  const [selectMembershipForDeletion, setSelectMembershipForDeletion] = useState(false);
   const [customerHistorySearch, setCustomerHistorySearch] = useState('');
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -207,7 +214,7 @@ export default function ShopAdmin({ visible, onClose, lang, passwordSetup = fals
 
   const clearShopData = useCallback(() => {
     setOrders([]); setProducts([]); setPlans([]); setMemberships([]);
-    setSelectedInvoiceCustomerId(null); setMembershipToCancel(null); setCancelMembershipMode(false);
+    setSelectedInvoiceCustomerId(null); setMembershipToCancel(null); setSelectMembershipForDeletion(false);
     setSalesSummary(null); setMembershipSummary(null); setStaffRole(null); setTab('home');
   }, []);
 
@@ -394,9 +401,6 @@ export default function ShopAdmin({ visible, onClose, lang, passwordSetup = fals
     })).filter((group) => group.memberships.length > 0 && `${group.customer.full_name} ${group.customer.email ?? ''} ${group.customer.phone ?? ''}`.toLowerCase().includes(query))
       .sort((a, b) => a.customer.full_name.localeCompare(b.customer.full_name));
   }, [memberCustomerGroups, membershipSearch, membershipPlanFilter]);
-  const cancelMembershipChoices = useMemo(() => memberships.filter((membership) => (membership.status === 'active' || membership.status === 'pending')
-    && `${membership.customer.full_name} ${membership.customer.email ?? ''} ${membership.customer.phone ?? ''}`.toLowerCase().includes(membershipSearch.trim().toLowerCase()))
-    .sort((a, b) => a.customer.full_name.localeCompare(b.customer.full_name)), [memberships, membershipSearch]);
   const selectedMemberGroup = memberCustomerGroups.find((group) => group.customer_id === selectedInvoiceCustomerId) ?? null;
   const renderInvoiceOrders = (invoiceOrders: ShopOrder[]) => invoiceOrders.length ? invoiceOrders.map((order) => <View key={order.id} style={styles.coinHistoryEntry}>
     <Text style={styles.cardTitle}>{coinText.invoice} #{order.id.slice(0, 8).toUpperCase()} · {new Date(order.created_at).toLocaleString(lang)}</Text>
@@ -409,8 +413,8 @@ export default function ShopAdmin({ visible, onClose, lang, passwordSetup = fals
 
   const confirmMembershipCancellation = async () => {
     if (!membershipToCancel) return;
-    const success = await mutate(() => updateShopMembership(membershipToCancel.id, 'cancelled'));
-    if (success) { setMembershipToCancel(null); setCancelMembershipMode(false); }
+    const success = await mutate(() => archiveShopMembership(membershipToCancel.id));
+    if (success) { setMembershipToCancel(null); setSelectMembershipForDeletion(false); setSelectedInvoiceCustomerId(null); }
   };
   const ordinaryCustomerGroups = useMemo(() => {
     const memberIds = new Set(memberships.map((membership) => membership.customer_id));
@@ -594,8 +598,15 @@ export default function ShopAdmin({ visible, onClose, lang, passwordSetup = fals
 
           {tab === 'memberships' && <>
             {selectedInvoiceCustomerId && selectedMemberGroup && <>
-              <TouchableOpacity style={styles.backButton} onPress={() => setSelectedInvoiceCustomerId(null)}><Text style={styles.backButtonText}>← {membershipText.back}</Text></TouchableOpacity>
               <View style={styles.card}>
+                <View style={[styles.memberDetailActions, isRtl && styles.rtl]}>
+                  <TouchableOpacity style={styles.backButton} onPress={() => setSelectedInvoiceCustomerId(null)}><Text style={styles.backButtonText}>← {membershipText.back}</Text></TouchableOpacity>
+                  <TouchableOpacity accessibilityRole="button" style={styles.memberDeleteButton} onPress={() => {
+                    setError('');
+                    if (selectedMemberGroup.memberships.length === 1) setMembershipToCancel(selectedMemberGroup.memberships[0]);
+                    else setSelectMembershipForDeletion(true);
+                  }}><Text style={styles.memberDeleteText}>{memberCardText.delete}</Text></TouchableOpacity>
+                </View>
                 <Text style={styles.cardTitle}>{selectedMemberGroup.customer.full_name}</Text>
                 {selectedMemberGroup.customer.email ? <Text style={styles.body} selectable>{selectedMemberGroup.customer.email}</Text> : null}
                 {selectedMemberGroup.customer.phone ? <Text style={styles.body} selectable>{selectedMemberGroup.customer.phone}</Text> : null}
@@ -609,22 +620,12 @@ export default function ShopAdmin({ visible, onClose, lang, passwordSetup = fals
               <Text style={styles.sectionTitle}>{membershipText.invoices}</Text>
               <View style={styles.card}>{renderInvoiceOrders(selectedMemberGroup.orders)}</View>
             </>}
-            {cancelMembershipMode && !selectedInvoiceCustomerId && <>
-              <TouchableOpacity style={styles.backButton} onPress={() => setCancelMembershipMode(false)}><Text style={styles.backButtonText}>← {membershipText.cancelBack}</Text></TouchableOpacity>
-              <Text style={styles.sectionTitle}>{membershipText.chooseCancel}</Text>
-              {cancelMembershipChoices.length ? cancelMembershipChoices.map((membership) => <TouchableOpacity key={membership.id} accessibilityRole="button" style={styles.card} onPress={() => { setMembershipToCancel(membership); setError(''); }}>
-                <Text style={styles.cardTitle}>{membership.customer.full_name}</Text>
-                <Text style={styles.body}>{membership.plan_id === 'weekly' ? t.weekly : t.monthly} · {membershipStatusLabel(membership.status)}</Text>
-                {membership.customer.email ? <Text style={styles.muted}>{membership.customer.email}</Text> : null}
-              </TouchableOpacity>) : <Text style={styles.empty}>{membershipText.noMatch}</Text>}
-            </>}
-            {!cancelMembershipMode && !selectedInvoiceCustomerId && <>
+            {!selectedInvoiceCustomerId && <>
             <TextInput style={styles.productSearchInput} value={membershipSearch} onChangeText={setMembershipSearch} placeholderTextColor="#bcb0a5" placeholder={membershipText.search} />
             <View style={[styles.statusRow, isRtl && styles.rtl]}>
               {(['all', 'weekly', 'monthly'] as const).map((filter) => <TouchableOpacity key={filter} accessibilityRole="button" style={[styles.statusChip, membershipPlanFilter === filter && styles.statusChipSelected]} onPress={() => setMembershipPlanFilter(filter)}>
                 <Text style={[styles.statusChipText, membershipPlanFilter === filter && styles.statusChipTextSelected]}>{membershipText[filter]}</Text>
               </TouchableOpacity>)}
-              <TouchableOpacity accessibilityRole="button" style={[styles.danger, styles.cancelMembershipLauncher]} onPress={() => { setMembershipSearch(''); setMembershipToCancel(null); setCancelMembershipMode(true); }}><Text style={styles.dangerText}>{membershipText.cancel}</Text></TouchableOpacity>
             </View>
             {membershipSummary && <View style={styles.card}>
               <Text style={styles.cardTitle}>{t.membershipSummary}</Text>
@@ -640,26 +641,25 @@ export default function ShopAdmin({ visible, onClose, lang, passwordSetup = fals
                 </View>)}
               </View>
             </View>}
-            {filteredMemberCustomerGroups.length ? filteredMemberCustomerGroups.map((group) => <View key={group.customer_id} style={styles.card}>
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel={membershipText.openInvoices} onPress={() => setSelectedInvoiceCustomerId(group.customer_id)}>
-                <Text style={styles.cardTitle}>{group.customer.full_name}</Text>
-                <Text style={styles.memberInvoiceLink}>{membershipText.openInvoices} · {group.orders.length} {coinText.orderCount}</Text>
-              </TouchableOpacity>
-              {group.customer.phone ? <Text style={styles.body} selectable>{group.customer.phone}</Text> : null}
-              {group.customer.email ? <Text style={styles.body} selectable>{group.customer.email}</Text> : null}
+            {filteredMemberCustomerGroups.length ? filteredMemberCustomerGroups.map((group) => <TouchableOpacity key={group.customer_id} accessibilityRole="button" accessibilityLabel={`${group.customer.full_name} · ${memberCardText.details}`} style={styles.memberCustomerCard} onPress={() => setSelectedInvoiceCustomerId(group.customer_id)}>
+              <View style={[styles.memberCardHeading, isRtl && styles.rtl]}>
+                <View style={styles.memberCardIdentity}>
+                  <Text style={[styles.memberCardName, isRtl && styles.textRtl]}>{group.customer.full_name}</Text>
+                  {group.customer.email ? <Text style={[styles.memberCardEmail, isRtl && styles.textRtl]}>{group.customer.email}</Text> : null}
+                </View>
+                <Text style={styles.homeCardArrow}>{isRtl ? '‹' : '›'}</Text>
+              </View>
               {group.memberships.map((membership) => {
-                const memberOrders = group.orders.filter((order) => order.membership_id === membership.id && order.payment_method === 'subscription');
-                const spent = memberOrders.reduce((total, order) => total + (order.membership_coins_spent ?? 0), 0);
-                return <View key={membership.id} style={styles.memberRecord}>
-                  <Text style={styles.cardTitle}>{membership.plan_id === 'weekly' ? t.weekly : t.monthly} · {membershipStatusLabel(membership.status)}</Text>
-                  <Text style={styles.muted}>ID: {membership.id.slice(0, 8).toUpperCase()}</Text>
-                  <Text style={styles.body}>{coinText.spent}: {spent.toLocaleString(lang)} Coins · {coinText.balance}: {membership.coin_balance.toLocaleString(lang)} / {membership.coin_limit.toLocaleString(lang)} Coins</Text>
-                  <Text style={styles.muted}>{t.requestedAt}: {new Date(membership.created_at).toLocaleString(lang)}</Text>
-                  {membership.starts_at ? <Text style={styles.muted}>{t.startedAt}: {new Date(membership.starts_at).toLocaleDateString(lang)}</Text> : null}
-                  {membership.ends_at ? <Text style={styles.muted}>{t.expires}: {new Date(membership.ends_at).toLocaleDateString(lang)}</Text> : null}
+                return <View key={membership.id} style={styles.memberCardMembership}>
+                  <View style={[styles.memberCardHeading, isRtl && styles.rtl]}>
+                    <Text style={styles.memberCardPlan}>{membership.plan_id === 'weekly' ? t.weekly : t.monthly} · {membershipStatusLabel(membership.status)}</Text>
+                    <Text style={styles.memberCardCoins}>{membership.coin_balance.toLocaleString(lang)} / {membership.coin_limit.toLocaleString(lang)} Coins</Text>
+                  </View>
+                  <Text style={styles.memberCardCode}>{memberCardText.code}: {membership.id.slice(0, 8).toUpperCase()}</Text>
                 </View>;
               })}
-            </View>) : <Text style={styles.empty}>{t.noMemberships}</Text>}
+              <Text style={[styles.memberInvoiceLink, isRtl && styles.textRtl]}>{memberCardText.details} · {group.orders.length} {coinText.orderCount}</Text>
+            </TouchableOpacity>) : <Text style={styles.empty}>{t.noMemberships}</Text>}
             </>}
           </>}
 
@@ -740,15 +740,27 @@ export default function ShopAdmin({ visible, onClose, lang, passwordSetup = fals
             </View>
           </View>
         </View>}
+        {selectMembershipForDeletion && selectedMemberGroup && <View style={styles.productEditorOverlay}>
+          <View style={styles.productRemoveConfirmPanel}>
+            <Text style={[styles.productEditorTitle, isRtl && styles.textRtl]}>{memberCardText.select}</Text>
+            {selectedMemberGroup.memberships.map((membership) => <TouchableOpacity key={membership.id} accessibilityRole="button" style={styles.memberSelectRow} onPress={() => {
+              setSelectMembershipForDeletion(false); setMembershipToCancel(membership); setError('');
+            }}>
+              <Text style={styles.cardTitle}>{membership.plan_id === 'weekly' ? t.weekly : t.monthly} · {membershipStatusLabel(membership.status)}</Text>
+              <Text style={styles.muted}>{memberCardText.code}: {membership.id.slice(0, 8).toUpperCase()}</Text>
+            </TouchableOpacity>)}
+            <TouchableOpacity style={styles.backButton} onPress={() => setSelectMembershipForDeletion(false)}><Text style={styles.backButtonText}>{membershipText.cancelBack}</Text></TouchableOpacity>
+          </View>
+        </View>}
         {membershipToCancel && <View style={styles.productEditorOverlay}>
           <View style={styles.productRemoveConfirmPanel}>
-            <Text style={[styles.productEditorTitle, styles.productConfirmTitle, isRtl && styles.textRtl]}>{membershipText.confirmTitle}</Text>
+            <Text style={[styles.productEditorTitle, styles.productConfirmTitle, isRtl && styles.textRtl]}>{memberCardText.title}</Text>
             <Text style={[styles.productConfirmName, isRtl && styles.textRtl]}>{membershipToCancel.customer.full_name} · {membershipToCancel.plan_id === 'weekly' ? t.weekly : t.monthly}</Text>
-            <Text style={[styles.productConfirmBody, isRtl && styles.textRtl]}>{membershipText.confirmBody}</Text>
+            <Text style={[styles.productConfirmBody, isRtl && styles.textRtl]}>{memberCardText.body}</Text>
             {error ? <Text style={styles.error}>{error}</Text> : null}
             <View style={[styles.productConfirmActions, isRtl && styles.rtl]}>
               <TouchableOpacity disabled={busy} style={styles.productEditorCancel} onPress={() => setMembershipToCancel(null)}><Text style={styles.productEditorCancelText}>{membershipText.cancelBack}</Text></TouchableOpacity>
-              <TouchableOpacity disabled={busy} style={[styles.productConfirmRemove, busy && styles.disabled]} onPress={() => void confirmMembershipCancellation()}><Text style={styles.primaryText}>{busy ? t.loading : membershipText.confirm}</Text></TouchableOpacity>
+              <TouchableOpacity disabled={busy} style={[styles.productConfirmRemove, busy && styles.disabled]} onPress={() => void confirmMembershipCancellation()}><Text style={styles.primaryText}>{busy ? t.loading : memberCardText.confirm}</Text></TouchableOpacity>
             </View>
           </View>
         </View>}
@@ -759,6 +771,19 @@ export default function ShopAdmin({ visible, onClose, lang, passwordSetup = fals
 }
 
 const styles = StyleSheet.create({
+  memberCustomerCard: { width: '100%', padding: 16, borderRadius: 16, borderWidth: 1, borderColor: '#514239', backgroundColor: '#211e1d', gap: 10 },
+  memberCardHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+  memberCardIdentity: { flex: 1, minWidth: 0, gap: 4 },
+  memberCardName: { color: '#f4eadb', fontSize: 17, fontWeight: '800' },
+  memberCardEmail: { color: '#c4b8aa', fontSize: 13 },
+  memberCardMembership: { backgroundColor: '#151314', borderRadius: 12, padding: 12, gap: 6 },
+  memberCardPlan: { flex: 1, color: '#e8d8c0', fontSize: 13, fontWeight: '700' },
+  memberCardCoins: { color: '#e6bf83', fontSize: 13, fontWeight: '800' },
+  memberCardCode: { color: '#bbae9c', fontSize: 12 },
+  memberDetailActions: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 8, marginBottom: 8 },
+  memberDeleteButton: { minHeight: 44, paddingHorizontal: 12, justifyContent: 'center', borderRadius: 10, borderWidth: 1, borderColor: '#794840', backgroundColor: '#302221' },
+  memberDeleteText: { color: '#f0a69a', fontSize: 12, fontWeight: '800' },
+  memberSelectRow: { minHeight: 48, padding: 10, borderRadius: 10, backgroundColor: '#282325', gap: 4 },
   safe: { flex: 1, width: '100%', backgroundColor: '#111011', alignItems: 'stretch' },
   scroll: { flex: 1, width: '100%', alignSelf: 'stretch' },
   header: { width: '96%', maxWidth: 880, alignSelf: 'center', minHeight: 56, marginTop: 8, paddingHorizontal: 14, borderRadius: 14, backgroundColor: '#29232b', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

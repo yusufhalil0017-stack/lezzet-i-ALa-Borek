@@ -216,3 +216,7 @@ export function updateShopMembership(membershipId: string, status: 'cancelled' |
     p_status: status,
   });
 }
+
+export function archiveShopMembership(membershipId: string) {
+  return rpc<null>('shop_admin_archive_membership', { p_membership_id: membershipId });
+}
