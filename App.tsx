@@ -772,7 +772,7 @@ function AppContent() {
           {customerProfile ? <>
             <View style={[styles.profileSummaryCard, isRtl && styles.rowRtl]}>
               <TouchableOpacity accessibilityRole="button" accessibilityLabel={profileText.photo} style={styles.profilePageAvatarButton} onPress={() => openCustomerProfile()}>
-                {customerProfile.avatarUrl ? <Image source={{ uri: customerProfile.avatarUrl }} style={styles.profilePageAvatar} /> : <Text style={styles.profilePageAvatarInitial}>{customerProfile.name.trim().charAt(0).toUpperCase() || '👤'}</Text>}
+                {customerProfile.avatarUrl ? <Image source={{ uri: customerProfile.avatarUrl }} style={styles.profilePageAvatar} /> : <View style={styles.profilePersonMark} accessible={false}><View style={styles.profilePersonHead} /><View style={styles.profilePersonBody} /></View>}
               </TouchableOpacity>
               <View style={styles.profileSummaryCopy}><Text style={[styles.profileSummaryName, isRtl && styles.textRtl]}>{customerProfile.name}</Text><Text style={[styles.profileSummaryEmail, isRtl && styles.textRtl]}>{customerProfile.email}</Text></View>
             </View>
@@ -1036,7 +1036,7 @@ function AppContent() {
           <ScrollView style={styles.customerModalScroll} contentContainerStyle={styles.profileCard} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
             <View style={styles.profileHeadingRow}>
               <TouchableOpacity disabled={savingProfile} accessibilityRole="button" accessibilityLabel={profileText.photo} style={styles.profilePhotoButton} onPress={() => void changeProfilePhoto()}>
-                {customerProfile?.avatarUrl ? <Image source={{ uri: customerProfile.avatarUrl }} style={styles.profilePhoto} /> : <Text style={styles.profilePhotoInitial}>{customerProfile?.name?.trim().charAt(0).toUpperCase() || '👤'}</Text>}
+                {customerProfile?.avatarUrl ? <Image source={{ uri: customerProfile.avatarUrl }} style={styles.profilePhoto} /> : <View style={styles.profilePersonMark} accessible={false}><View style={styles.profilePersonHead} /><View style={styles.profilePersonBody} /></View>}
               </TouchableOpacity>
               <View style={styles.profileHeadingCopy}>
                 <Text style={[styles.profileTitle, isRtl && styles.textRtl]}>{customerProfile?.name || profileText.title}</Text>
@@ -1114,6 +1114,9 @@ const paymentStyles = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
+  profilePersonMark: { width: 34, height: 36, alignItems: 'center', justifyContent: 'center' },
+  profilePersonHead: { width: 15, height: 15, borderRadius: 8, borderWidth: 2, borderColor: '#29232b' },
+  profilePersonBody: { width: 29, height: 15, borderTopLeftRadius: 15, borderTopRightRadius: 15, borderWidth: 2, borderColor: '#29232b', marginTop: 3 },
   guestAccountBar: { minHeight: 42, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', paddingHorizontal: 16 }, guestAccountLink: { color: '#d8b28e', fontSize: 12, fontWeight: '800', paddingVertical: 12 }, disabled: { opacity: 0.48 }, membershipPaymentSummary: { marginTop: 9, padding: 12, gap: 5, backgroundColor: '#30282b', borderRadius: 10 },
   customerAccountBar: { width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, gap: 8 }, accountActions: { flexDirection: 'row', alignItems: 'center', gap: 12 }, customerDelete: { color: '#b64a3b', fontSize: 11, fontWeight: '700', paddingVertical: 10 }, customerSignOut: { color: '#d8b28e', fontSize: 11, fontWeight: '700', paddingVertical: 10 }, deleteAccountCard: { alignSelf: 'center', width: '100%', maxWidth: 440, backgroundColor: '#1d1b1c', borderRadius: 22, padding: 22 }, deleteConfirmButton: { minHeight: 48, borderRadius: 11, backgroundColor: '#a93226', justifyContent: 'center', alignItems: 'center', marginTop: 10 }, accountModeRow: { flexDirection: 'row', gap: 7, marginTop: 6 }, accountModeButton: { flex: 1, minHeight: 40, borderWidth: 1, borderColor: '#51474a', borderRadius: 9, paddingHorizontal: 8, justifyContent: 'center', alignItems: 'center' }, accountModeSelected: { backgroundColor: '#29232b', borderColor: '#29232b' }, accountModeText: { color: '#ded1c3', fontSize: 10, fontWeight: '700', textAlign: 'center' }, accountModeTextSelected: { color: '#f4e7ca' },
   safe: { flex: 1, backgroundColor: '#111011' }, page: { paddingHorizontal: 14, paddingBottom: 126, backgroundColor: '#111011', alignItems: 'center' }, pageContent: { width: '100%', maxWidth: 1180, alignSelf: 'center' }, centeredSection: { width: '100%', maxWidth: 1180, alignSelf: 'center', marginHorizontal: 0 }, rowRtl: { flexDirection: 'row-reverse' }, textRtl: { textAlign: 'right', writingDirection: 'rtl' },
