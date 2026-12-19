@@ -955,6 +955,14 @@ function AppContent() {
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           keyboardVerticalOffset={insets.top}
         >
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel={t.back}
+            accessible={false}
+            activeOpacity={1}
+            style={StyleSheet.absoluteFill}
+            onPress={dismissCustomerPrompt}
+          />
           <ScrollView style={styles.customerModalScroll} contentContainerStyle={styles.customerCard} keyboardShouldPersistTaps="handled" keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}>
             {privacyVisible ? <>
               <Text style={[styles.customerTitle, isRtl && styles.textRtl]}>{c.privacyTitle}</Text>
