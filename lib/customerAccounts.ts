@@ -23,7 +23,7 @@ function getCustomerAuthRedirectUrl(flow?: 'password-recovery'): string {
   return callback.toString();
 }
 
-async function ensureProfile(input?: { fullName?: string; phone?: string }): Promise<CustomerAccountProfile> {
+async function ensureProfile(input?: { fullName?: string; phone?: string; consent?: boolean }): Promise<CustomerAccountProfile> {
   if (!customerSupabase) throw new Error('SUPABASE_NOT_CONFIGURED');
   const { data: userData, error: userError } = await customerSupabase.auth.getUser();
   if (userError || !userData.user) throw userError ?? new Error('CUSTOMER_SIGN_IN_REQUIRED');
@@ -31,7 +31,7 @@ async function ensureProfile(input?: { fullName?: string; phone?: string }): Pro
   const { data, error } = await customerSupabase.rpc('ensure_customer_account_profile', {
     p_full_name: input?.fullName?.trim() || user.user_metadata?.full_name || null,
     p_phone: input?.phone?.trim() || user.user_metadata?.phone || null,
-    p_consent: Boolean(user.user_metadata?.contact_consent),
+    p_consent: input?.consent === true || user.user_metadata?.contact_consent === true,
     p_consent_version: CONSENT_VERSION,
   });
   if (error) throw error;
@@ -62,9 +62,18 @@ export async function signInCustomerAccount(email: string, password: string) {
   if (!customerSupabase) throw new Error('SUPABASE_NOT_CONFIGURED');
   const { data, error } = await customerSupabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
   if (error) throw error;
+  const existing = await customerSupabase.rpc('get_customer_account_profile');
+  if (!existing.error && existing.data) return { user: data.user, profile: existing.data as CustomerAccountProfile };
+  if (existing.error && !existing.error.message.includes('CUSTOMER_PROFILE_NOT_FOUND')) throw existing.error;
+  const metadata = data.user?.user_metadata;
+  if (!metadata?.full_name || metadata.contact_consent !== true) throw new Error('CUSTOMER_PROFILE_SETUP_REQUIRED');
   // A previous signup may have created the Auth user but failed before linking
   // the customer profile. Repair that link at sign-in using verified auth metadata.
   return { user: data.user, profile: await ensureProfile() };
+}
+
+export async function completeCustomerProfile(name: string, phone: string) {
+  return ensureProfile({ fullName: name, phone, consent: true });
 }
 
 export async function sendCustomerPasswordReset(email: string) {
