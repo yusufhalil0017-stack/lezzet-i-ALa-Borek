@@ -28,6 +28,9 @@ Deno.serve(async (request) => {
   if (authError || !user) {
     return Response.json({ error: 'CUSTOMER_SIGN_IN_REQUIRED' }, { status: 401, headers: corsHeaders });
   }
+  if (user.email?.trim().toLowerCase() === 'lezzetialaborek@gmail.com') {
+    return Response.json({ error: 'SHOP_OWNER_ACCOUNT_PROTECTED' }, { status: 403, headers: corsHeaders });
+  }
 
   const { data: profile, error: profileError } = await userClient
     .from('customer_profiles').select('id, avatar_url').eq('auth_user_id', user.id).maybeSingle();
