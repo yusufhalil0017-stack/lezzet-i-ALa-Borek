@@ -692,6 +692,7 @@ function AppContent() {
     } catch { setProfileError(profileText.error); }
   };
   const removeCustomerAccount = async () => {
+    if (isShopOwner || customerProfile?.email?.trim().toLowerCase() === 'lezzetialaborek@gmail.com') return;
     setDeletingCustomer(true);
     setDeleteCustomerError('');
     try {
@@ -831,7 +832,7 @@ function AppContent() {
               <Text style={[styles.accountPageSection, isRtl && styles.textRtl]}>{customerPageCopy[lang].actions}</Text>
               <TouchableOpacity style={[styles.accountPageRow, isRtl && styles.rowRtl]} onPress={() => void signOutCustomer(true)}><Text style={[styles.accountPageRowText, isRtl && styles.textRtl]}>{profileText.switchAccount}</Text><Text style={styles.accountPageChevron}>›</Text></TouchableOpacity>
               <TouchableOpacity style={[styles.accountPageRow, isRtl && styles.rowRtl]} onPress={() => void signOutCustomer(false)}><Text style={[styles.accountPageRowText, isRtl && styles.textRtl]}>{profileText.signOut}</Text><Text style={styles.accountPageChevron}>›</Text></TouchableOpacity>
-              <TouchableOpacity style={[styles.accountPageRow, styles.accountPageDeleteRow, isRtl && styles.rowRtl]} onPress={() => { setDeleteCustomerError(''); setDeleteConfirmVisible(true); }}><Text style={[styles.accountPageRowText, styles.accountPageDeleteText, isRtl && styles.textRtl]}>{profileText.deleteAccount}</Text><Text style={[styles.accountPageChevron, styles.accountPageDeleteText]}>›</Text></TouchableOpacity>
+              {!isShopOwner && customerProfile.email?.trim().toLowerCase() !== 'lezzetialaborek@gmail.com' && <TouchableOpacity style={[styles.accountPageRow, styles.accountPageDeleteRow, isRtl && styles.rowRtl]} onPress={() => { setDeleteCustomerError(''); setDeleteConfirmVisible(true); }}><Text style={[styles.accountPageRowText, styles.accountPageDeleteText, isRtl && styles.textRtl]}>{profileText.deleteAccount}</Text><Text style={[styles.accountPageChevron, styles.accountPageDeleteText]}>›</Text></TouchableOpacity>}
             </View>
           </> : <View style={styles.accountPageCard}><Text style={[styles.explain, isRtl && styles.textRtl]}>{customerPageCopy[lang].profileHint}</Text><TouchableOpacity style={styles.customerSave} onPress={openCustomerSignIn}><Text style={styles.customerSaveText}>{customerPageCopy[lang].signIn}</Text></TouchableOpacity></View>}
         </View>}
@@ -1071,7 +1072,7 @@ function AppContent() {
           </ScrollView>
         </KeyboardAvoidingView>
       </Modal>
-      <Modal visible={deleteConfirmVisible} transparent animationType="fade" onRequestClose={() => { if (!deletingCustomer) setDeleteConfirmVisible(false); }}>
+      <Modal visible={deleteConfirmVisible && !isShopOwner && customerProfile?.email?.trim().toLowerCase() !== 'lezzetialaborek@gmail.com'} transparent animationType="fade" onRequestClose={() => { if (!deletingCustomer) setDeleteConfirmVisible(false); }}>
         <View style={styles.customerBackdrop}>
           <TouchableOpacity style={StyleSheet.absoluteFill} accessible={false} activeOpacity={1} onPress={() => { if (!deletingCustomer) { setDeleteConfirmVisible(false); setDeleteCustomerError(""); } }} />
           <View style={styles.deleteAccountCard}>
