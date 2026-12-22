@@ -768,7 +768,7 @@ function AppContent() {
           <View style={[styles.topline, isRtl && styles.rowRtl]}><Image source={require('./assets/restaurant-logo.png')} style={styles.restaurantLogo} resizeMode="contain" accessibilityLabel="Lezzet-i Âlâ Börek" /><Text style={styles.brandSmall}>LEZZET-İ ÂLÂ BÖREK</Text>
             <View style={styles.languages}>{(['tr', 'ar', 'en'] as Lang[]).map((l) => <TouchableOpacity key={l} onPress={() => setLang(l)}><Text style={[styles.lang, lang === l && styles.langOn]}>{l.toUpperCase()}</Text></TouchableOpacity>)}</View>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel={profileText.title} style={styles.profileAvatarButton} onPress={() => selectCustomerTab('profile')}>
-              {customerProfile?.avatarUrl ? <Image source={{ uri: customerProfile.avatarUrl }} style={styles.profileAvatar} /> : customerProfile?.name ? <Text style={styles.profileAvatarText}>{customerProfile.name.trim().charAt(0).toUpperCase()}</Text> : <View style={styles.personMark} accessible={false}><View style={styles.personHead} /><View style={styles.personBody} /></View>}
+              {customerProfile?.avatarUrl ? <Image source={{ uri: customerProfile.avatarUrl }} style={styles.profileAvatar} /> : <View style={styles.personMark} accessible={false}><View style={styles.personHead} /><View style={styles.personBody} /></View>}
             </TouchableOpacity>
           </View>
           <Text style={styles.title}>Lezzet-i Âlâ{ '\n' }Börek</Text>
@@ -1077,7 +1077,7 @@ function AppContent() {
           <TouchableOpacity style={StyleSheet.absoluteFill} accessible={false} activeOpacity={1} onPress={() => { if (!savingProfile) setProfileVisible(false); }} />
           <ScrollView style={styles.customerModalScroll} contentContainerStyle={styles.profileCard} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
             <View style={styles.profileHeadingRow}>
-              <TouchableOpacity disabled={savingProfile} accessibilityRole="button" accessibilityLabel={profileText.photo} style={styles.profilePhotoButton} onPress={() => void changeProfilePhoto()}>
+            <TouchableOpacity disabled={savingProfile} accessibilityRole="button" accessibilityLabel={profileText.photo} style={[styles.profilePhotoButton, { backgroundColor: '#d9c18c' }]} onPress={() => void changeProfilePhoto()}>
                 {customerProfile?.avatarUrl ? <Image source={{ uri: customerProfile.avatarUrl }} style={styles.profilePhoto} /> : <View style={styles.profilePersonMark} accessible={false}><View style={styles.profilePersonHead} /><View style={styles.profilePersonBody} /></View>}
               </TouchableOpacity>
               <View style={styles.profileHeadingCopy}>
