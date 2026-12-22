@@ -22,7 +22,8 @@ import CustomerTabBar, { type CustomerTab } from './components/CustomerTabBar';
 
 type Lang = 'tr' | 'ar' | 'en';
 
-const PRIVACY_POLICY_URL = 'https://github.com/yusufhalil0017-stack/lezzet-i-ALa-Borek/blob/main/privacy-policy.md';
+const PRIVACY_POLICY_URL = 'https://lezzet-i-ala-borek.expo.app/privacy-policy.html';
+const TERMS_OF_SERVICE_URL = 'https://lezzet-i-ala-borek.expo.app/terms-of-service.html';
 
 // A Site URL fallback can omit the flow parameter from a PKCE callback.
 function getCallbackFlow(url: string): string | null {
@@ -143,7 +144,6 @@ function AppContent() {
   const [membershipActionError, setMembershipActionError] = useState('');
   const [checkout, setCheckout] = useState(false);
   const [customerPrompt, setCustomerPrompt] = useState(false);
-  const [privacyVisible, setPrivacyVisible] = useState(false);
   const [generalPage, setGeneralPage] = useState<'help' | 'partner' | 'terms' | null>(null);
   const [generalError, setGeneralError] = useState('');
   const [profileVisible, setProfileVisible] = useState(false);
@@ -812,10 +812,13 @@ function AppContent() {
           </> : <View style={styles.accountPageCard}><Text style={[styles.explain, isRtl && styles.textRtl]}>{customerPageCopy[lang].profileHint}</Text><TouchableOpacity style={styles.customerSave} onPress={openCustomerSignIn}><Text style={styles.customerSaveText}>{customerPageCopy[lang].signIn}</Text></TouchableOpacity></View>}
           <View style={styles.accountPageCard}>
             <Text style={[styles.accountPageSection, isRtl && styles.textRtl]}>{generalCopy[lang].general}</Text>
-            {(['help', 'partner', 'terms'] as const).map(item => <TouchableOpacity key={item} accessibilityRole="button" style={[styles.accountPageRow, isRtl && styles.rowRtl]} onPress={() => { setGeneralError(''); setGeneralPage(item); }}>
-              <Text style={styles.generalIcon}>{item === 'help' ? '?' : item === 'partner' ? '◇' : '▤'}</Text>
+            {(['terms'] as const).map(item => <TouchableOpacity key={item} accessibilityRole="button" style={[styles.accountPageRow, isRtl && styles.rowRtl]} onPress={() => { void Linking.openURL(TERMS_OF_SERVICE_URL + '?lang=' + lang); }}>
+              <Text style={styles.generalIcon}>▤</Text>
               <Text style={[styles.accountPageRowText, isRtl && styles.textRtl]}>{generalCopy[lang][item]}</Text><Text style={styles.accountPageChevron}>{isRtl ? '‹' : '›'}</Text>
             </TouchableOpacity>)}
+            <TouchableOpacity accessibilityRole="link" style={[styles.accountPageRow, isRtl && styles.rowRtl]} onPress={() => void Linking.openURL(PRIVACY_POLICY_URL + '?lang=' + lang)}>
+              <Text style={styles.generalIcon}>◇</Text><Text style={[styles.accountPageRowText, isRtl && styles.textRtl]}>{c.privacyLink}</Text><Text style={styles.accountPageChevron}>{isRtl ? '‹' : '›'}</Text>
+            </TouchableOpacity>
             {customerProfile && <TouchableOpacity accessibilityRole="button" style={styles.generalLogout} onPress={() => void signOutCustomer(false)}><Text style={styles.generalLogoutText}>{profileText.signOut}</Text></TouchableOpacity>}
           </View>
         </View>}
@@ -993,16 +996,11 @@ function AppContent() {
             onPress={dismissCustomerPrompt}
           />
           <ScrollView style={styles.customerModalScroll} contentContainerStyle={styles.customerCard} keyboardShouldPersistTaps="handled" keyboardDismissMode={Platform.OS === 'ios' ? 'interactive' : 'on-drag'}>
-            {privacyVisible ? <>
-              <Text style={[styles.customerTitle, isRtl && styles.textRtl]}>{c.privacyTitle}</Text>
-              <Text style={[styles.customerMessage, styles.privacyBody, isRtl && styles.textRtl]}>{c.privacyBody}</Text>
-              <TouchableOpacity onPress={() => void Linking.openURL(PRIVACY_POLICY_URL)}><Text style={[styles.privacyLink, isRtl && styles.textRtl]}>{c.fullPolicy}</Text></TouchableOpacity>
-              <TouchableOpacity style={styles.customerSave} onPress={() => setPrivacyVisible(false)}><Text style={styles.customerSaveText}>{t.back}</Text></TouchableOpacity>
-            </> : customerProfileSetup ? <>
+            {customerProfileSetup ? <>
               <Text style={[styles.customerTitle, isRtl && styles.textRtl]}>{lang === 'ar' ? 'أكمل ملفك الشخصي' : lang === 'tr' ? 'Profilini tamamla' : 'Complete your profile'}</Text>
               <View style={styles.customerField}><Text style={[styles.customerFieldLabel, isRtl && styles.textRtl]}>{c.name}</Text><TextInput style={[styles.customerInput, styles.customerAuthInput]} value={customerName} onChangeText={setCustomerName} accessibilityLabel={c.name} placeholder={c.name} /></View>
               <View style={styles.customerField}><Text style={[styles.customerFieldLabel, isRtl && styles.textRtl]}>{c.phone}</Text><TextInput style={[styles.customerInput, styles.customerAuthInput]} value={customerPhone} onChangeText={setCustomerPhone} accessibilityLabel={c.phone} placeholder={c.phone} keyboardType="phone-pad" /></View>
-              <TouchableOpacity onPress={() => setPrivacyVisible(true)}><Text style={styles.privacyLink}>{c.privacyLink}</Text></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="link" onPress={() => void Linking.openURL(PRIVACY_POLICY_URL + '?lang=' + lang)}><Text style={styles.privacyLink}>{c.privacyLink}</Text></TouchableOpacity>
               <TouchableOpacity style={[styles.consentRow, isRtl && styles.rowRtl]} onPress={() => setCustomerConsent(!customerConsent)}><View style={styles.checkbox}>{customerConsent ? <Text style={styles.checkmark}>✓</Text> : null}</View><Text style={[styles.consentText, isRtl && styles.textRtl]}>{c.consent}</Text></TouchableOpacity>
               {customerError ? <Text style={styles.customerError}>{customerError}</Text> : null}
               <TouchableOpacity disabled={savingCustomer} style={styles.customerSave} onPress={saveCustomerDetails}><Text style={styles.customerSaveText}>{savingCustomer ? '…' : c.save}</Text></TouchableOpacity>
@@ -1041,7 +1039,8 @@ function AppContent() {
                 <Text style={[styles.customerFieldLabel, isRtl && styles.textRtl]}>{c.phone}</Text>
                 <TextInput style={[styles.customerInput, styles.customerAuthInput, isRtl && styles.textRtl]} value={customerPhone} onChangeText={setCustomerPhone} placeholder={c.phone} placeholderTextColor="#bcb0a5" accessibilityLabel={c.phone} keyboardType="phone-pad" autoComplete="tel" textContentType="telephoneNumber" returnKeyType="done" />
               </View>}
-              <TouchableOpacity onPress={() => setPrivacyVisible(true)}><Text style={[styles.privacyLink, isRtl && styles.textRtl]}>{c.privacyLink}</Text></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="link" onPress={() => void Linking.openURL(PRIVACY_POLICY_URL + '?lang=' + lang)}><Text style={[styles.privacyLink, isRtl && styles.textRtl]}>{c.privacyLink}</Text></TouchableOpacity>
+              {customerAccountMode === 'signup' && <TouchableOpacity accessibilityRole="link" onPress={() => void Linking.openURL(TERMS_OF_SERVICE_URL + '?lang=' + lang)}><Text style={[styles.privacyLink, isRtl && styles.textRtl]}>{generalCopy[lang].terms}</Text></TouchableOpacity>}
               {customerAccountMode === 'signup' && <TouchableOpacity style={[styles.consentRow, isRtl && styles.rowRtl]} onPress={() => setCustomerConsent(!customerConsent)}>
                   <View style={styles.checkbox}>{customerConsent ? <Text style={styles.checkmark}>✓</Text> : null}</View>
                   <Text style={[styles.consentText, isRtl && styles.textRtl]}>{c.consent}</Text>
@@ -1062,7 +1061,7 @@ function AppContent() {
             {generalPage && <>
               <Text style={[styles.customerTitle, isRtl && styles.textRtl]}>{generalCopy[lang][generalPage]}</Text>
               <Text style={[styles.customerMessage, isRtl && styles.textRtl]}>{generalCopy[lang][generalPage + 'Body' as 'helpBody' | 'partnerBody' | 'termsBody']}</Text>
-              {generalPage === 'terms' ? <TouchableOpacity style={styles.customerSave} onPress={() => void Linking.openURL(PRIVACY_POLICY_URL)}><Text style={styles.customerSaveText}>{c.privacyLink}</Text></TouchableOpacity> :
+              {generalPage === 'terms' ? <TouchableOpacity style={styles.customerSave} onPress={() => void Linking.openURL(TERMS_OF_SERVICE_URL + '?lang=' + lang)}><Text style={styles.customerSaveText}>{generalCopy[lang].terms}</Text></TouchableOpacity> :
                 <TouchableOpacity style={styles.customerSave} onPress={() => void Linking.openURL('https://wa.me/' + SHOP_WHATSAPP + '?text=' + encodeURIComponent(generalCopy[lang][generalPage === 'help' ? 'helpMessage' : 'partnerMessage'])).catch(() => setGeneralError(profileText.error))}><Text style={styles.customerSaveText}>WhatsApp</Text></TouchableOpacity>}
               {generalError ? <Text style={styles.customerError}>{generalError}</Text> : null}
               <TouchableOpacity style={styles.customerSkip} onPress={() => setGeneralPage(null)}><Text style={styles.customerSkipText}>{profileText.cancel}</Text></TouchableOpacity>
