@@ -4,7 +4,7 @@ import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-
 import * as ImagePicker from 'expo-image-picker';
 import * as Linking from 'expo-linking';
 import { BlurView } from 'expo-blur';
-import { completeCustomerProfile, createCustomerAccount, deleteCustomerAccount, fetchCustomerAccountProfile, finishCustomerAuthCallback, resendCustomerConfirmation, saveCustomerAccountProfile, sendCustomerPasswordReset, signInCustomerAccount, signOutCustomerAccount, updateCustomerEmail, updateCustomerPassword, uploadCustomerAvatar, type CustomerAccountProfile } from './lib/customerAccounts';
+import { completeCustomerProfile, createCustomerAccount, fetchCustomerAccountProfile, finishCustomerAuthCallback, resendCustomerConfirmation, saveCustomerAccountProfile, sendCustomerPasswordReset, signInCustomerAccount, signOutCustomerAccount, updateCustomerEmail, updateCustomerPassword, uploadCustomerAvatar, type CustomerAccountProfile } from './lib/customerAccounts';
 import { registerCustomerPushDevice, unregisterCustomerPushDevice } from './lib/pushNotifications';
 import { customerSupabase } from './lib/supabase';
 import { fetchShopAdminRole, finishShopAdminAuthCallback } from './lib/shopAdmin';
@@ -52,9 +52,9 @@ const words = {
 };
 
 const customerWords = {
-  tr: { title: 'Hesabını oluştur', message: 'Siparişlerini ve üyeliğini güvenle saklamak için e-posta adresinle hesap oluştur veya giriş yap.', name: 'Adın', email: 'E-posta adresi', phone: 'Telefon numarası (isteğe bağlı)', password: 'Şifre', create: 'Hesap oluştur', signIn: 'Giriş yap', useAnother: 'Başka hesap kullan', createMode: 'Yeni hesap oluştur', signInMode: 'Mevcut hesabımla giriş yap', confirmation: 'E-posta doğrulama bağlantısını gönderdik. Bağlantıyı bu telefonda açınca hesabın hazır olacak.', consent: 'Bilgilerimin sipariş ve üyeliklerimi yönetmek için saklanmasını kabul ediyorum.', privacyLink: 'Gizlilik politikasını oku', privacyTitle: 'Gizlilik bilgisi', privacyBody: 'Adınızı ve iletişim bilginizi siparişleri yönetmek ve sizinle iletişim kurmak için kullanıp Supabase veri tabanında saklarız. İletişim bilgileriniz hesabınızı silerek istediğiniz zaman kaldırılabilir; finansal kayıtlar anonimleştirilmiş olarak saklanabilir. Uygulama ödeme almaz; sipariş ve üyelik ücretleri mağazada ödenir.', fullPolicy: 'Tam gizlilik politikasını çevrimiçi oku', save: 'Kaydet', skip: 'Şimdi değil', error: 'Geçerli e-posta ve şifre gir, gerekli alanları doldur ve onay kutusunu işaretle.', backendMissing: 'Müşteri veri tabanı henüz bağlanmadı.', saveError: 'İşlem tamamlanamadı. Bilgilerini kontrol edip tekrar dene.', thanks: 'Hoş geldin', signedOut: 'Hesabından çıkış yapıldı. Başka bir hesapla giriş yapabilirsin.', deleteAccount: 'Hesabı sil', deleteTitle: 'Hesabını kalıcı olarak sil?', deleteMessage: 'Bu işlem hesabını siler, etkin üyeliklerini ve tamamlanmamış siparişlerini iptal eder, iletişim bilgilerini sipariş geçmişinden kaldırır. Geri alınamaz.', deleteConfirm: 'Hesabı sil', deleteCancel: 'Vazgeç', deleteSuccess: 'Hesabın silindi.', deleteError: 'Hesap silinemedi. Lütfen tekrar dene.', accountAccess: 'Giriş yap / hesap oluştur' },
-  ar: { title: 'أنشئ حسابك', message: 'احفظ طلباتك واشتراكك بأمان. أنشئ حسابًا ببريدك الإلكتروني أو سجّل الدخول.', name: 'الاسم', email: 'البريد الإلكتروني', phone: 'رقم الهاتف (اختياري)', password: 'كلمة المرور', create: 'إنشاء حساب', signIn: 'تسجيل الدخول', useAnother: 'استخدام حساب آخر', createMode: 'إنشاء حساب جديد', signInMode: 'لدي حساب بالفعل', confirmation: 'أرسلنا رابط التحقق إلى بريدك. افتح الرابط على هذا الهاتف لإكمال إنشاء الحساب.', consent: 'أوافق على حفظ بياناتي لإدارة طلباتي واشتراكي.', privacyLink: 'اقرأ سياسة الخصوصية', privacyTitle: 'معلومات الخصوصية', privacyBody: 'نستخدم اسمك وبيانات التواصل لإدارة الطلبات والتواصل معك، ونحفظها في قاعدة بيانات Supabase. يمكنك إزالة بيانات التواصل بحذف حسابك في أي وقت؛ وقد نحتفظ بسجلات مالية مجهّلة الهوية. التطبيق لا يستقبل مدفوعات؛ تُدفع قيمة الطلب والاشتراك في المحل.', fullPolicy: 'اقرأ سياسة الخصوصية كاملة عبر الإنترنت', save: 'حفظ ومتابعة', skip: 'ليس الآن', error: 'أدخل بريدًا صحيحًا وكلمة مرور، وأكمل الحقول المطلوبة ثم وافق على الشروط.', backendMissing: 'لم يتم ربط قاعدة بيانات العملاء بعد.', saveError: 'تعذر إكمال العملية. تحقق من البيانات وحاول مجددًا.', thanks: 'أهلًا بك', signedOut: 'تم تسجيل الخروج. يمكنك الدخول بحساب آخر.', deleteAccount: 'حذف الحساب', deleteTitle: 'هل تريد حذف حسابك نهائيًا؟', deleteMessage: 'سيحذف هذا حسابك، ويلغي الاشتراكات والطلبات غير المكتملة، ويزيل بيانات التواصل من سجل الطلبات. لا يمكن التراجع عن ذلك.', deleteConfirm: 'حذف الحساب', deleteCancel: 'تراجع', deleteSuccess: 'تم حذف حسابك.', deleteError: 'تعذّر حذف الحساب. حاول مجددًا.', accountAccess: 'تسجيل الدخول / إنشاء حساب' },
-  en: { title: 'Create your account', message: 'Keep your orders and membership safe. Create an account with your email or sign in.', name: 'Your name', email: 'Email address', phone: 'Phone number (optional)', password: 'Password', create: 'Create account', signIn: 'Sign in', useAnother: 'Use another account', createMode: 'Create a new account', signInMode: 'I already have an account', confirmation: 'We sent a verification link to your email. Open it on this phone to finish creating your account.', consent: 'I agree to store my details to manage my orders and membership.', privacyLink: 'Read the privacy policy', privacyTitle: 'Privacy information', privacyBody: 'We use your name and contact details to manage orders and contact you, and store them in the Supabase database. You can remove contact details at any time by deleting your account; anonymized financial records may be retained. The app does not take payments; orders and memberships are paid for at the shop.', fullPolicy: 'Read the full privacy policy online', save: 'Continue', skip: 'Not now', error: 'Enter a valid email and password, complete required fields, and accept the consent.', backendMissing: 'The customer database is not connected yet.', saveError: 'Could not complete the action. Check your details and try again.', thanks: 'Welcome', signedOut: 'You signed out. You can now use another account.', deleteAccount: 'Delete account', deleteTitle: 'Permanently delete your account?', deleteMessage: 'This will delete your account, cancel active memberships and unfinished orders, and remove contact details from order history. This action cannot be undone.', deleteConfirm: 'Delete account', deleteCancel: 'Cancel', deleteSuccess: 'Your account has been deleted.', deleteError: 'We could not delete your account. Please try again.', accountAccess: 'Sign in / create account' },
+  tr: { title: 'Hesabını oluştur', message: 'Siparişlerini ve üyeliğini güvenle saklamak için e-posta adresinle hesap oluştur veya giriş yap.', name: 'Adın', email: 'E-posta adresi', phone: 'Telefon numarası (isteğe bağlı)', password: 'Şifre', create: 'Hesap oluştur', signIn: 'Giriş yap', useAnother: 'Başka hesap kullan', createMode: 'Yeni hesap oluştur', signInMode: 'Mevcut hesabımla giriş yap', confirmation: 'E-posta doğrulama bağlantısını gönderdik. Bağlantıyı bu telefonda açınca hesabın hazır olacak.', consent: 'Bilgilerimin sipariş ve üyeliklerimi yönetmek için saklanmasını kabul ediyorum.', privacyLink: 'Gizlilik politikasını oku', privacyTitle: 'Gizlilik bilgisi', privacyBody: 'Adınızı ve iletişim bilginizi siparişleri yönetmek ve sizinle iletişim kurmak için kullanıp Supabase veri tabanında saklarız. İletişim bilgilerinizin kaldırılmasını restoranla iletişime geçerek isteyebilirsiniz; finansal kayıtlar anonimleştirilmiş olarak saklanabilir. Uygulama ödeme almaz; sipariş ve üyelik ücretleri mağazada ödenir.', fullPolicy: 'Tam gizlilik politikasını çevrimiçi oku', save: 'Kaydet', skip: 'Şimdi değil', error: 'Geçerli e-posta ve şifre gir, gerekli alanları doldur ve onay kutusunu işaretle.', backendMissing: 'Müşteri veri tabanı henüz bağlanmadı.', saveError: 'İşlem tamamlanamadı. Bilgilerini kontrol edip tekrar dene.', thanks: 'Hoş geldin', signedOut: 'Hesabından çıkış yapıldı. Başka bir hesapla giriş yapabilirsin.', accountAccess: 'Giriş yap / hesap oluştur' },
+  ar: { title: 'أنشئ حسابك', message: 'احفظ طلباتك واشتراكك بأمان. أنشئ حسابًا ببريدك الإلكتروني أو سجّل الدخول.', name: 'الاسم', email: 'البريد الإلكتروني', phone: 'رقم الهاتف (اختياري)', password: 'كلمة المرور', create: 'إنشاء حساب', signIn: 'تسجيل الدخول', useAnother: 'استخدام حساب آخر', createMode: 'إنشاء حساب جديد', signInMode: 'لدي حساب بالفعل', confirmation: 'أرسلنا رابط التحقق إلى بريدك. افتح الرابط على هذا الهاتف لإكمال إنشاء الحساب.', consent: 'أوافق على حفظ بياناتي لإدارة طلباتي واشتراكي.', privacyLink: 'اقرأ سياسة الخصوصية', privacyTitle: 'معلومات الخصوصية', privacyBody: 'نستخدم اسمك وبيانات التواصل لإدارة الطلبات والتواصل معك، ونحفظها في قاعدة بيانات Supabase. يمكنك إزالة بيانات التواصل بحذف حسابك في أي وقت؛ وقد نحتفظ بسجلات مالية مجهّلة الهوية. التطبيق لا يستقبل مدفوعات؛ تُدفع قيمة الطلب والاشتراك في المحل.', fullPolicy: 'اقرأ سياسة الخصوصية كاملة عبر الإنترنت', save: 'حفظ ومتابعة', skip: 'ليس الآن', error: 'أدخل بريدًا صحيحًا وكلمة مرور، وأكمل الحقول المطلوبة ثم وافق على الشروط.', backendMissing: 'لم يتم ربط قاعدة بيانات العملاء بعد.', saveError: 'تعذر إكمال العملية. تحقق من البيانات وحاول مجددًا.', thanks: 'أهلًا بك', signedOut: 'تم تسجيل الخروج. يمكنك الدخول بحساب آخر.', accountAccess: 'تسجيل الدخول / إنشاء حساب' },
+  en: { title: 'Create your account', message: 'Keep your orders and membership safe. Create an account with your email or sign in.', name: 'Your name', email: 'Email address', phone: 'Phone number (optional)', password: 'Password', create: 'Create account', signIn: 'Sign in', useAnother: 'Use another account', createMode: 'Create a new account', signInMode: 'I already have an account', confirmation: 'We sent a verification link to your email. Open it on this phone to finish creating your account.', consent: 'I agree to store my details to manage my orders and membership.', privacyLink: 'Read the privacy policy', privacyTitle: 'Privacy information', privacyBody: 'We use your name and contact details to manage orders and contact you, and store them in the Supabase database. You can contact the restaurant to request removal of your contact details; anonymized financial records may be retained. The app does not take payments; orders and memberships are paid for at the shop.', fullPolicy: 'Read the full privacy policy online', save: 'Continue', skip: 'Not now', error: 'Enter a valid email and password, complete required fields, and accept the consent.', backendMissing: 'The customer database is not connected yet.', saveError: 'Could not complete the action. Check your details and try again.', thanks: 'Welcome', signedOut: 'You signed out. You can now use another account.', accountAccess: 'Sign in / create account' },
 };
 
 const customerAuthCopy = {
@@ -64,9 +64,9 @@ const customerAuthCopy = {
 } as const;
 
 const profileWords = {
-  tr: { title: 'Profilim', edit: 'Profil bilgileri', photo: 'Fotoğrafı değiştir', name: 'Ad soyad', email: 'E-posta', changeEmail: 'E-postayı değiştir', emailSent: 'Onay bağlantısını yeni e-posta adresinize gönderdik.', phone: 'Telefon', save: 'Profili kaydet', password: 'Şifreyi değiştir', newPassword: 'Yeni şifre', updatePassword: 'Şifreyi güncelle', switchAccount: 'Hesap değiştir', signOut: 'Çıkış yap', deleteAccount: 'Hesabı sil', saved: 'Profil güncellendi.', passwordSaved: 'Şifre güncellendi.', error: 'Değişiklik kaydedilemedi. Tekrar deneyin.', photoError: 'Fotoğraf yüklenemedi. En fazla 5 MB boyutunda desteklenen bir fotoğraf seçin.', cancel: 'Kapat' },
-  ar: { title: 'ملفي الشخصي', edit: 'بيانات الملف الشخصي', photo: 'تغيير الصورة', name: 'الاسم الكامل', email: 'البريد الإلكتروني', changeEmail: 'تغيير البريد الإلكتروني', emailSent: 'أرسلنا رابط التأكيد إلى عنوان البريد الجديد.', phone: 'رقم الهاتف', save: 'حفظ الملف الشخصي', password: 'تغيير كلمة المرور', newPassword: 'كلمة المرور الجديدة', updatePassword: 'تحديث كلمة المرور', switchAccount: 'تبديل الحساب', signOut: 'تسجيل الخروج', deleteAccount: 'حذف الحساب', saved: 'تم تحديث الملف الشخصي.', passwordSaved: 'تم تحديث كلمة المرور.', error: 'تعذر حفظ التغييرات. حاول مجددًا.', photoError: 'تعذر رفع الصورة. اختر صورة مدعومة بحجم لا يتجاوز 5 MB.', cancel: 'إغلاق' },
-  en: { title: 'My profile', edit: 'Profile details', photo: 'Change photo', name: 'Full name', email: 'Email address', changeEmail: 'Change email address', emailSent: 'We sent a confirmation link to the new email address.', phone: 'Phone number', save: 'Save profile', password: 'Change password', newPassword: 'New password', updatePassword: 'Update password', switchAccount: 'Switch account', signOut: 'Log out', deleteAccount: 'Delete account', saved: 'Profile updated.', passwordSaved: 'Password updated.', error: 'Could not save your changes. Try again.', photoError: 'Could not upload photo. Choose a supported image under 5 MB.', cancel: 'Close' },
+  tr: { title: 'Profilim', edit: 'Profil bilgileri', photo: 'Fotoğrafı değiştir', name: 'Ad soyad', email: 'E-posta', changeEmail: 'E-postayı değiştir', emailSent: 'Onay bağlantısını yeni e-posta adresinize gönderdik.', phone: 'Telefon', save: 'Profili kaydet', password: 'Şifreyi değiştir', newPassword: 'Yeni şifre', updatePassword: 'Şifreyi güncelle', switchAccount: 'Hesap değiştir', signOut: 'Çıkış yap', saved: 'Profil güncellendi.', passwordSaved: 'Şifre güncellendi.', error: 'Değişiklik kaydedilemedi. Tekrar deneyin.', photoError: 'Fotoğraf yüklenemedi. En fazla 5 MB boyutunda desteklenen bir fotoğraf seçin.', cancel: 'Kapat' },
+  ar: { title: 'ملفي الشخصي', edit: 'بيانات الملف الشخصي', photo: 'تغيير الصورة', name: 'الاسم الكامل', email: 'البريد الإلكتروني', changeEmail: 'تغيير البريد الإلكتروني', emailSent: 'أرسلنا رابط التأكيد إلى عنوان البريد الجديد.', phone: 'رقم الهاتف', save: 'حفظ الملف الشخصي', password: 'تغيير كلمة المرور', newPassword: 'كلمة المرور الجديدة', updatePassword: 'تحديث كلمة المرور', switchAccount: 'تبديل الحساب', signOut: 'تسجيل الخروج', saved: 'تم تحديث الملف الشخصي.', passwordSaved: 'تم تحديث كلمة المرور.', error: 'تعذر حفظ التغييرات. حاول مجددًا.', photoError: 'تعذر رفع الصورة. اختر صورة مدعومة بحجم لا يتجاوز 5 MB.', cancel: 'إغلاق' },
+  en: { title: 'My profile', edit: 'Profile details', photo: 'Change photo', name: 'Full name', email: 'Email address', changeEmail: 'Change email address', emailSent: 'We sent a confirmation link to the new email address.', phone: 'Phone number', save: 'Save profile', password: 'Change password', newPassword: 'New password', updatePassword: 'Update password', switchAccount: 'Switch account', signOut: 'Log out', saved: 'Profile updated.', passwordSaved: 'Password updated.', error: 'Could not save your changes. Try again.', photoError: 'Could not upload photo. Choose a supported image under 5 MB.', cancel: 'Close' },
 } as const;
 
 const nutritionCopy = {
@@ -81,6 +81,12 @@ const orderHistoryCopy = {
   tr: { title: 'Sipariş geçmişim', empty: 'Henüz sipariş yok.', loading: 'Siparişler yükleniyor…', error: 'Sipariş geçmişi yüklenemedi. Yenilemek için aşağı çekin.', invoice: 'Fatura', cash: 'Nakit', subscription: 'Üyelik Coins', payment: 'Ödeme', paid: 'Ödendi', pending: 'Ödeme bekliyor', status: 'Sipariş durumu', handledBy: 'Siparişi takip eden', coins: 'Harcanan Coins', subtotal: 'Ürün toplamı' },
   ar: { title: 'سجل طلباتي', empty: 'لا توجد طلبات بعد.', loading: 'جارٍ تحميل الطلبات…', error: 'تعذر تحميل سجل الطلبات. اسحب للأسفل للتحديث.', invoice: 'الفاتورة', cash: 'نقدًا', subscription: 'Coins الاشتراك', payment: 'الدفع', paid: 'مدفوع', pending: 'بانتظار الدفع', status: 'حالة الطلب', handledBy: 'الموظف الذي تابع الطلب', coins: 'Coins المخصومة', subtotal: 'إجمالي المنتجات' },
   en: { title: 'My order history', empty: 'No orders yet.', loading: 'Loading orders…', error: 'Order history could not be loaded. Pull down to refresh.', invoice: 'Invoice', cash: 'Cash', subscription: 'Membership Coins', payment: 'Payment', paid: 'Paid', pending: 'Payment pending', status: 'Order status', handledBy: 'Staff handling the order', coins: 'Coins spent', subtotal: 'Subtotal' },
+} as const;
+
+const generalCopy = {
+  en: { general: 'General', help: 'Help center', partner: 'Become a partner', terms: 'Terms & policies', helpBody: 'Need help with an order or your account? Contact the restaurant on WhatsApp.', partnerBody: 'Interested in partnering with us? Send the restaurant a message on WhatsApp.', termsBody: 'Orders are collected and paid for at the shop. Memberships start after the shop confirms payment. Read our privacy policy for information about your data.', helpMessage: 'Hello, I need help with the app.', partnerMessage: 'Hello, I would like to discuss a partnership.' },
+  ar: { general: 'عام', help: 'مركز المساعدة', partner: 'كن شريكًا', terms: 'الشروط والسياسات', helpBody: 'تحتاج مساعدة في طلب أو حسابك؟ تواصل مع المطعم عبر واتساب.', partnerBody: 'مهتم بالشراكة معنا؟ أرسل رسالة للمطعم عبر واتساب.', termsBody: 'تُستلم الطلبات وتُدفع قيمتها في المحل. تبدأ العضوية بعد تأكيد الدفع من المحل. اقرأ سياسة الخصوصية لمعرفة كيفية التعامل مع بياناتك.', helpMessage: 'مرحبًا، أحتاج مساعدة في التطبيق.', partnerMessage: 'مرحبًا، أود مناقشة فرصة شراكة.' },
+  tr: { general: 'Genel', help: 'Yardım merkezi', partner: 'İş ortağı olun', terms: 'Şartlar ve politikalar', helpBody: 'Siparişiniz veya hesabınız için yardıma mı ihtiyacınız var? WhatsApp üzerinden bize ulaşın.', partnerBody: 'İş ortaklığıyla ilgileniyor musunuz? WhatsApp üzerinden bize yazın.', termsBody: 'Siparişler mağazadan alınır ve mağazada ödenir. Üyelikler ödeme onayından sonra başlar. Verileriniz için gizlilik politikasını okuyun.', helpMessage: 'Merhaba, uygulama hakkında yardıma ihtiyacım var.', partnerMessage: 'Merhaba, iş ortaklığı hakkında görüşmek istiyorum.' },
 } as const;
 
 const customerPageCopy = {
@@ -138,6 +144,8 @@ function AppContent() {
   const [checkout, setCheckout] = useState(false);
   const [customerPrompt, setCustomerPrompt] = useState(false);
   const [privacyVisible, setPrivacyVisible] = useState(false);
+  const [generalPage, setGeneralPage] = useState<'help' | 'partner' | 'terms' | null>(null);
+  const [generalError, setGeneralError] = useState('');
   const [profileVisible, setProfileVisible] = useState(false);
   const [profilePasswordVisible, setProfilePasswordVisible] = useState(false);
   const [profileName, setProfileName] = useState('');
@@ -161,9 +169,6 @@ function AppContent() {
   const [customerError, setCustomerError] = useState('');
   const [resendConfirmationAvailable, setResendConfirmationAvailable] = useState(false);
   const [savingCustomer, setSavingCustomer] = useState(false);
-  const [deleteConfirmVisible, setDeleteConfirmVisible] = useState(false);
-  const [deletingCustomer, setDeletingCustomer] = useState(false);
-  const [deleteCustomerError, setDeleteCustomerError] = useState('');
   const [customerProfile, setCustomerProfile] = useState<CustomerAccountProfile | null>(null);
   const [customerPushToken, setCustomerPushToken] = useState<string | null>(null);
   const [customerMembership, setCustomerMembership] = useState<CustomerMembership | null>(null);
@@ -691,34 +696,6 @@ function AppContent() {
       setOrderId(null);
     } catch { setProfileError(profileText.error); }
   };
-  const removeCustomerAccount = async () => {
-    if (isShopOwner || customerProfile?.email?.trim().toLowerCase() === 'lezzetialaborek@gmail.com') return;
-    setDeletingCustomer(true);
-    setDeleteCustomerError('');
-    try {
-      await deleteCustomerAccount();
-      setCustomerPushToken(null);
-      setCustomerProfile(null);
-      setCustomerMembership(null);
-      setCoinHistory([]);
-      setCoinHistoryStatus('idle');
-      setCustomerName('');
-      setCustomerEmail('');
-      setCustomerPhone('');
-      setCustomerPassword('');
-      setCustomerConsent(false);
-      setCustomerPrompt(true);
-      setDeleteConfirmVisible(false);
-      setAccountMessage(c.deleteSuccess);
-      setCustomerAccountMode('signup');
-      setCustomerPasswordMode('normal');
-      setCustomerError('');
-    } catch {
-      setDeleteCustomerError(c.deleteError);
-    } finally {
-      setDeletingCustomer(false);
-    }
-  };
   const decrease = (id: string) => setCart((old) => {
     const next = { ...old };
     if (next[id] <= 1) delete next[id];
@@ -788,7 +765,7 @@ function AppContent() {
         {activeTab === 'home' && <>
         <ImageBackground source={heroImage} resizeMode="cover" imageStyle={styles.heroImage} style={[styles.hero, styles.centeredSection, { height: windowWidth < 600 ? Math.max(280, Math.min(360, windowWidth * 0.9)) : 380 }]}>
           <View pointerEvents="none" style={styles.heroShade} />
-          <View style={[styles.topline, isRtl && styles.rowRtl]}><Text style={styles.mark}>LA</Text><Text style={styles.brandSmall}>LEZZET-İ ÂLÂ BÖREK</Text>
+          <View style={[styles.topline, isRtl && styles.rowRtl]}><Image source={require('./assets/restaurant-logo.png')} style={styles.restaurantLogo} resizeMode="contain" accessibilityLabel="Lezzet-i Âlâ Börek" /><Text style={styles.brandSmall}>LEZZET-İ ÂLÂ BÖREK</Text>
             <View style={styles.languages}>{(['tr', 'ar', 'en'] as Lang[]).map((l) => <TouchableOpacity key={l} onPress={() => setLang(l)}><Text style={[styles.lang, lang === l && styles.langOn]}>{l.toUpperCase()}</Text></TouchableOpacity>)}</View>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel={profileText.title} style={styles.profileAvatarButton} onPress={() => selectCustomerTab('profile')}>
               {customerProfile?.avatarUrl ? <Image source={{ uri: customerProfile.avatarUrl }} style={styles.profileAvatar} /> : customerProfile?.name ? <Text style={styles.profileAvatarText}>{customerProfile.name.trim().charAt(0).toUpperCase()}</Text> : <View style={styles.personMark} accessible={false}><View style={styles.personHead} /><View style={styles.personBody} /></View>}
@@ -831,10 +808,16 @@ function AppContent() {
             <View style={styles.accountPageCard}>
               <Text style={[styles.accountPageSection, isRtl && styles.textRtl]}>{customerPageCopy[lang].actions}</Text>
               <TouchableOpacity style={[styles.accountPageRow, isRtl && styles.rowRtl]} onPress={() => void signOutCustomer(true)}><Text style={[styles.accountPageRowText, isRtl && styles.textRtl]}>{profileText.switchAccount}</Text><Text style={styles.accountPageChevron}>›</Text></TouchableOpacity>
-              <TouchableOpacity style={[styles.accountPageRow, isRtl && styles.rowRtl]} onPress={() => void signOutCustomer(false)}><Text style={[styles.accountPageRowText, isRtl && styles.textRtl]}>{profileText.signOut}</Text><Text style={styles.accountPageChevron}>›</Text></TouchableOpacity>
-              {!isShopOwner && customerProfile.email?.trim().toLowerCase() !== 'lezzetialaborek@gmail.com' && <TouchableOpacity style={[styles.accountPageRow, styles.accountPageDeleteRow, isRtl && styles.rowRtl]} onPress={() => { setDeleteCustomerError(''); setDeleteConfirmVisible(true); }}><Text style={[styles.accountPageRowText, styles.accountPageDeleteText, isRtl && styles.textRtl]}>{profileText.deleteAccount}</Text><Text style={[styles.accountPageChevron, styles.accountPageDeleteText]}>›</Text></TouchableOpacity>}
             </View>
           </> : <View style={styles.accountPageCard}><Text style={[styles.explain, isRtl && styles.textRtl]}>{customerPageCopy[lang].profileHint}</Text><TouchableOpacity style={styles.customerSave} onPress={openCustomerSignIn}><Text style={styles.customerSaveText}>{customerPageCopy[lang].signIn}</Text></TouchableOpacity></View>}
+          <View style={styles.accountPageCard}>
+            <Text style={[styles.accountPageSection, isRtl && styles.textRtl]}>{generalCopy[lang].general}</Text>
+            {(['help', 'partner', 'terms'] as const).map(item => <TouchableOpacity key={item} accessibilityRole="button" style={[styles.accountPageRow, isRtl && styles.rowRtl]} onPress={() => { setGeneralError(''); setGeneralPage(item); }}>
+              <Text style={styles.generalIcon}>{item === 'help' ? '?' : item === 'partner' ? '◇' : '▤'}</Text>
+              <Text style={[styles.accountPageRowText, isRtl && styles.textRtl]}>{generalCopy[lang][item]}</Text><Text style={styles.accountPageChevron}>{isRtl ? '‹' : '›'}</Text>
+            </TouchableOpacity>)}
+            {customerProfile && <TouchableOpacity accessibilityRole="button" style={styles.generalLogout} onPress={() => void signOutCustomer(false)}><Text style={styles.generalLogoutText}>{profileText.signOut}</Text></TouchableOpacity>}
+          </View>
         </View>}
 
         {activeTab === 'membership' && <View style={[styles.membershipBox, styles.centeredSection]}>
@@ -1072,15 +1055,18 @@ function AppContent() {
           </ScrollView>
         </KeyboardAvoidingView>
       </Modal>
-      <Modal visible={deleteConfirmVisible && !isShopOwner && customerProfile?.email?.trim().toLowerCase() !== 'lezzetialaborek@gmail.com'} transparent animationType="fade" onRequestClose={() => { if (!deletingCustomer) setDeleteConfirmVisible(false); }}>
+      <Modal visible={generalPage !== null} transparent animationType="fade" onRequestClose={() => setGeneralPage(null)}>
         <View style={styles.customerBackdrop}>
-          <TouchableOpacity style={StyleSheet.absoluteFill} accessible={false} activeOpacity={1} onPress={() => { if (!deletingCustomer) { setDeleteConfirmVisible(false); setDeleteCustomerError(""); } }} />
-          <View style={styles.deleteAccountCard}>
-            <Text style={[styles.customerTitle, isRtl && styles.textRtl]}>{c.deleteTitle}</Text>
-            <Text style={[styles.customerMessage, isRtl && styles.textRtl]}>{c.deleteMessage}</Text>
-            {deleteCustomerError ? <Text style={[styles.customerError, isRtl && styles.textRtl]}>{deleteCustomerError}</Text> : null}
-            <TouchableOpacity disabled={deletingCustomer} style={[styles.deleteConfirmButton, deletingCustomer && styles.customerSaveDisabled]} onPress={() => void removeCustomerAccount()}><Text style={styles.customerSaveText}>{deletingCustomer ? '…' : c.deleteConfirm}</Text></TouchableOpacity>
-            <TouchableOpacity disabled={deletingCustomer} style={styles.customerSkip} onPress={() => { setDeleteConfirmVisible(false); setDeleteCustomerError(''); }}><Text style={[styles.customerSkipText, isRtl && styles.textRtl]}>{c.deleteCancel}</Text></TouchableOpacity>
+          <TouchableOpacity style={StyleSheet.absoluteFill} accessible={false} activeOpacity={1} onPress={() => setGeneralPage(null)} />
+          <View style={[styles.customerCard, styles.generalModal]}>
+            {generalPage && <>
+              <Text style={[styles.customerTitle, isRtl && styles.textRtl]}>{generalCopy[lang][generalPage]}</Text>
+              <Text style={[styles.customerMessage, isRtl && styles.textRtl]}>{generalCopy[lang][generalPage + 'Body' as 'helpBody' | 'partnerBody' | 'termsBody']}</Text>
+              {generalPage === 'terms' ? <TouchableOpacity style={styles.customerSave} onPress={() => void Linking.openURL(PRIVACY_POLICY_URL)}><Text style={styles.customerSaveText}>{c.privacyLink}</Text></TouchableOpacity> :
+                <TouchableOpacity style={styles.customerSave} onPress={() => void Linking.openURL('https://wa.me/' + SHOP_WHATSAPP + '?text=' + encodeURIComponent(generalCopy[lang][generalPage === 'help' ? 'helpMessage' : 'partnerMessage'])).catch(() => setGeneralError(profileText.error))}><Text style={styles.customerSaveText}>WhatsApp</Text></TouchableOpacity>}
+              {generalError ? <Text style={styles.customerError}>{generalError}</Text> : null}
+              <TouchableOpacity style={styles.customerSkip} onPress={() => setGeneralPage(null)}><Text style={styles.customerSkipText}>{profileText.cancel}</Text></TouchableOpacity>
+            </>}
           </View>
         </View>
       </Modal>
@@ -1172,6 +1158,7 @@ const paymentStyles = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
+  restaurantLogo: { width: 36, height: 36, borderRadius: 9, backgroundColor: '#14151d' },
   profilePersonMark: { width: 34, height: 36, alignItems: 'center', justifyContent: 'center' },
   profilePersonHead: { width: 15, height: 15, borderRadius: 8, borderWidth: 2, borderColor: '#29232b' },
   profilePersonBody: { width: 29, height: 15, borderTopLeftRadius: 15, borderTopRightRadius: 15, borderWidth: 2, borderColor: '#29232b', marginTop: 3 },
@@ -1187,6 +1174,7 @@ const styles = StyleSheet.create({
   title: { color: '#fff0d6', fontSize: 38, fontWeight: '900', letterSpacing: -1.1, marginTop: 12, lineHeight: 40, maxWidth: 320 }, tagline: { color: '#f0e5d8', marginTop: 8, fontSize: 14 }, heroBottom: { marginTop: 16, flexDirection: 'row', justifyContent: 'space-between' }, open: { color: '#e7a36f', fontSize: 10, fontWeight: '800', letterSpacing: 1 }, time: { color: '#e0d5c6', fontSize: 11 },
   homeShortcuts: { gap: 10, marginTop: 14 }, homeShortcut: { minHeight: 76, position: 'relative', justifyContent: 'center', paddingHorizontal: 16, paddingVertical: 12, paddingRight: 45, borderRadius: 16, borderWidth: 1, borderColor: '#393234', backgroundColor: '#1d1b1c' }, homeShortcutTitle: { color: '#f1e4d4', fontSize: 15, fontWeight: '800' }, homeShortcutHint: { color: '#bdb0a6', fontSize: 11, marginTop: 5 }, homeShortcutArrow: { position: 'absolute', right: 16, top: 20, color: '#d8b28e', fontSize: 27, fontWeight: '600' },
   customerPageHeader: { minHeight: 68, marginHorizontal: 16, marginTop: 10, marginBottom: 8, paddingHorizontal: 18, borderRadius: 16, backgroundColor: '#1d1b1c', borderWidth: 1, borderColor: '#393234', justifyContent: 'center' }, customerPageTitle: { color: '#f1e4d4', fontSize: 22, fontWeight: '800' },
+  generalIcon: { color: '#d8b28e', fontSize: 20, fontWeight: '700', width: 24, textAlign: 'center' }, generalLogout: { minHeight: 44, borderRadius: 12, borderWidth: 1, borderColor: '#625458', justifyContent: 'center', alignItems: 'center', marginVertical: 12 }, generalLogoutText: { color: '#f1e4d4', fontWeight: '800', fontSize: 13 }, generalModal: { alignSelf: 'center', maxWidth: 440 },
   profilePage: { width: '100%', maxWidth: 720, alignSelf: 'center', paddingHorizontal: 16, gap: 12 }, profileSummaryCard: { minHeight: 92, flexDirection: 'row', alignItems: 'center', gap: 13, padding: 15, borderRadius: 16, borderWidth: 1, borderColor: '#393234', backgroundColor: '#1d1b1c' }, profilePageAvatarButton: { width: 58, height: 58, borderRadius: 29, backgroundColor: '#d9c18c', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }, profilePageAvatar: { width: '100%', height: '100%', borderRadius: 29 }, profilePageAvatarInitial: { color: '#29232b', fontSize: 25, fontWeight: '800' }, profileSummaryCopy: { flex: 1, gap: 5 }, profileSummaryName: { color: '#f1e4d4', fontSize: 17, fontWeight: '800' }, profileSummaryEmail: { color: '#bdb0a6', fontSize: 12 }, accountPageCard: { paddingHorizontal: 15, paddingTop: 13, paddingBottom: 4, borderRadius: 16, borderWidth: 1, borderColor: '#393234', backgroundColor: '#1d1b1c' }, accountPageSection: { color: '#d8b28e', fontSize: 12, fontWeight: '800', marginBottom: 4 }, accountPageRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, borderTopWidth: 1, borderTopColor: '#393234' }, accountPageRowText: { flex: 1, color: '#f1e4d4', fontSize: 13, fontWeight: '700' }, accountPageChevron: { color: '#bdb0a6', fontSize: 22, lineHeight: 24 }, accountPageDeleteRow: { marginTop: 3 }, accountPageDeleteText: { color: '#e28c7f' },
   section: { color: '#f4eadb', fontSize: 22, fontWeight: '800', marginTop: 12, marginBottom: 8 }, explain: { color: '#bbb0a6', fontSize: 12, lineHeight: 18 }, plans: { flexDirection: 'row', gap: 12, marginTop: 15 }, plan: { flex: 1, borderRadius: 15, backgroundColor: '#282526', padding: 16, borderWidth: 1, borderColor: '#454042' }, planDark: { backgroundColor: '#77462e', borderColor: '#77462e' }, planSelected: { backgroundColor: '#77462e', borderWidth: 2, borderColor: '#e5a56e' }, planName: { color: '#c5b7a9', fontSize: 12, fontWeight: '700' }, price: { color: '#f6eadb', fontSize: 23, fontWeight: '800', marginTop: 7 }, currency: { fontSize: 13 }, planFoot: { color: '#baa998', fontSize: 9, marginTop: 7, letterSpacing: 0.5 }, light: { color: '#fff0df' }, renewal: { marginTop: 15, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }, renewalTitle: { color: '#d5c4b5', fontSize: 12, fontWeight: '700', marginTop: 18, marginBottom: 8 },
   orderRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 14, marginHorizontal: 18 }, modeToggle: { flexDirection: 'row', backgroundColor: '#292627', padding: 3, borderRadius: 9, marginTop: 10 }, modeButton: { paddingHorizontal: 9, paddingVertical: 7, borderRadius: 7 }, modeActive: { backgroundColor: '#b86b3c' }, modeText: { color: '#c0b5ac', fontSize: 10, fontWeight: '700' }, modeTextActive: { color: '#fff1df' },

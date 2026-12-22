@@ -181,11 +181,3 @@ export async function signOutCustomerAccount() {
   if (error) throw error;
 }
 
-export async function deleteCustomerAccount() {
-  if (!customerSupabase) throw new Error('SUPABASE_NOT_CONFIGURED');
-  const { error } = await customerSupabase.functions.invoke('delete-customer-account', { body: {} });
-  if (error) throw error;
-  // The server deletes the Auth user; clear this device's stored session locally.
-  const { error: signOutError } = await customerSupabase.auth.signOut({ scope: 'local' });
-  if (signOutError) throw signOutError;
-}

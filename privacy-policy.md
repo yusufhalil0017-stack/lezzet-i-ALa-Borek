@@ -30,7 +30,7 @@ We do not sell personal information or share it for third-party advertising. Ser
 
 We keep contact details while needed to provide the service and aim to remove or anonymize them no later than 12 months after your last order, unless a longer period is required for legal, tax, fraud-prevention, or accounting purposes. We may retain limited, de-identified order or financial records where needed for those obligations.
 
-You can permanently delete a signed-in customer account from within the app. Account deletion removes the account and contact details from order history where supported, cancels active memberships and unfinished orders, and cannot be undone. If you placed an order without an account or need help, contact the shop using the details below. You may also ask us to correct or delete contact information, subject to records we are required to keep.
+To request account deletion or removal of contact details, contact the shop using the details below. We may retain records required for legal or accounting purposes.
 
 ## Your choices and security
 
@@ -78,7 +78,7 @@ Kişisel bilgileri satmayız veya üçüncü taraf reklamları için paylaşmay�
 
 İletişim bilgilerini hizmet için gerektiği sürece saklarız ve yasal, vergi, dolandırıcılığı önleme veya muhasebe gerekleri daha uzun süre gerektirmedikçe son siparişinizden itibaren en geç 12 ay içinde silmeyi veya anonimleştirmeyi hedefleriz. Bu yükümlülükler için sınırlı ve kimliksizleştirilmiş sipariş veya finans kayıtları tutulabilir.
 
-Giriş yapmış müşteri hesabınızı uygulama içinden kalıcı olarak silebilirsiniz. Hesap silme işlemi hesabı ve desteklenen sipariş geçmişindeki iletişim bilgilerini kaldırır, etkin üyelikleri ve tamamlanmamış siparişleri iptal eder ve geri alınamaz. Hesap açmadan sipariş verdiyseniz veya yardıma ihtiyacınız varsa aşağıdaki bilgilerden mağazayla iletişime geçin. Saklamamız gereken kayıtlar hariç, iletişim bilgilerinizin düzeltilmesini veya silinmesini de isteyebilirsiniz.
+Hesabınızın veya iletişim bilgilerinizin silinmesini istemek için aşağıdaki bilgilerden mağazayla iletişime geçin. Yasal veya muhasebe için gerekli kayıtlar saklanabilir.
 
 ## Seçimleriniz ve güvenlik
 
@@ -126,7 +126,7 @@ Telefon: **0539 129 99 54**
 
 نحتفظ ببيانات التواصل ما دامت لازمة لتقديم الخدمة، ونسعى إلى حذفها أو إخفاء هويتها خلال مدة لا تتجاوز 12 شهرًا من آخر طلب، إلا إذا تطلبت التزامات قانونية أو ضريبية أو محاسبية أو متعلقة بمنع الاحتيال مدة أطول. وقد نحتفظ بقدر محدود من سجلات الطلبات أو السجلات المالية بعد إزالة الهوية للوفاء بتلك الالتزامات.
 
-يمكنك حذف حساب العميل المسجل نهائيًا من داخل التطبيق. يؤدي الحذف إلى إزالة الحساب وبيانات التواصل من سجل الطلبات حيثما كان ذلك مدعومًا، وإلغاء الاشتراكات النشطة والطلبات غير المكتملة، ولا يمكن التراجع عنه. إذا طلبت دون إنشاء حساب أو احتجت للمساعدة، تواصل مع المحل عبر البيانات أدناه. ويمكنك أيضًا طلب تصحيح بيانات التواصل أو حذفها، مع مراعاة السجلات التي يلزمنا الاحتفاظ بها.
+لطلب حذف حسابك أو إزالة بيانات التواصل، تواصل مع المحل عبر البيانات أدناه. قد نحتفظ بالسجلات المطلوبة للالتزامات القانونية أو المحاسبية.
 
 ## خياراتك وأمان المعلومات
 
