@@ -1,47 +1,50 @@
 import type { ImageSourcePropType } from 'react-native';
 import type { MenuProduct } from './products';
 
-// Use the bundled börek photo for the home hero so the food fills the full
-// banner on narrow phone screens without leaving a dark, empty strip at the side.
-export const heroImage = require('../assets/products/su-boregi-porsiyon.jpg');
+// Original AI-generated illustrations, one per menu item. See PHOTO_CREDITS.md.
+export const heroImage = require('../assets/licensed-menu/borek.jpg');
 
-const productPhotos: Partial<Record<string, ImageSourcePropType>> = {
-  'kir-pidesi': require('../assets/products/kir-pidesi.jpg'),
-  'kol-boregi-porsiyon': require('../assets/products/kol-boregi-porsiyon.jpg'),
-  'kurt-boregi-porsiyon': require('../assets/products/kurt-boregi-porsiyon.jpg'),
-  'su-boregi-porsiyon': require('../assets/products/su-boregi-porsiyon.jpg'),
-  boyoz: require('../assets/products/boyoz.jpg'),
-  'pogaca-sade': require('../assets/products/pogaca-sade.jpg'),
-  'pogaca-peynirli': require('../assets/products/pogaca-peynirli.jpg'),
-  'pogaca-kasarli': require('../assets/products/pogaca-kasarli.jpg'),
-  'pogaca-zeytinli': require('../assets/products/pogaca-zeytinli.jpg'),
-  'acma-sade': require('../assets/products/acma-sade.jpg'),
-  'acma-kasarli': require('../assets/products/acma-kasarli.jpg'),
-  'acma-zeytinli': require('../assets/products/acma-zeytinli.jpg'),
-  'acma-cikolatali': require('../assets/products/acma-cikolatali.jpg'),
-  pizza: require('../assets/products/pizza.jpg'),
-  'simit-sade': require('../assets/products/simit-sade.jpg'),
-  'simit-tereyagli': require('../assets/products/simit-tereyagli.jpg'),
-  'simit-kasarli': require('../assets/products/simit-kasarli.jpg'),
-  'simit-zeytinli': require('../assets/products/simit-zeytinli.jpg'),
-  sandvic: require('../assets/products/sandvic.jpg'),
-  'ekler-kg': require('../assets/products/ekler-kg.jpg'),
-  'snickers-ekler-kg': require('../assets/products/snickers-ekler-kg.jpg'),
-  supangle: require('../assets/products/supangle.jpg'),
-  profiterol: require('../assets/products/profiterol.jpg'),
-  sutlac: require('../assets/products/sutlac.jpg'),
-  'muhallebi-cesitleri': require('../assets/products/muhallebi-cesitleri.jpg'),
-  kazandibi: require('../assets/products/kazandibi.jpg'),
-  tahinli: require('../assets/products/tahinli.jpg'),
-  elmali: require('../assets/products/elmali.jpg'),
-  portakalli: require('../assets/products/portakalli.jpg'),
-  'havuc-kek': require('../assets/products/havuc-kek.jpg'),
-  'izmir-bombasi': require('../assets/products/izmir-bombasi.jpg'),
-  trilece: require('../assets/products/trilece.jpg'),
-  'kucuk-cay': require('../assets/products/kucuk-cay.jpg'),
-  'buyuk-cay': require('../assets/products/buyuk-cay.jpg'),
+const productPhotos: Record<string, ImageSourcePropType> = {
+  'kol-boregi-porsiyon': require('../assets/menu-originals/kol-boregi-porsiyon.jpg'),
+  'kir-pidesi': require('../assets/menu-originals/kir-pidesi.jpg'),
+  'kurt-boregi-porsiyon': require('../assets/menu-originals/kurt-boregi-porsiyon.jpg'),
+  'su-boregi-porsiyon': require('../assets/menu-originals/su-boregi-porsiyon.jpg'),
+  'boyoz': require('../assets/menu-originals/boyoz.jpg'),
+  'pogaca-sade': require('../assets/menu-originals/pogaca-sade.jpg'),
+  'pogaca-peynirli': require('../assets/menu-originals/pogaca-peynirli.jpg'),
+  'pogaca-kasarli': require('../assets/menu-originals/pogaca-kasarli.jpg'),
+  'pogaca-zeytinli': require('../assets/menu-originals/pogaca-zeytinli.jpg'),
+  'acma-sade': require('../assets/menu-originals/acma-sade.jpg'),
+  'acma-kasarli': require('../assets/menu-originals/acma-kasarli.jpg'),
+  'acma-zeytinli': require('../assets/menu-originals/acma-zeytinli.jpg'),
+  'acma-cikolatali': require('../assets/menu-originals/acma-cikolatali.jpg'),
+  'pizza': require('../assets/menu-originals/pizza.jpg'),
+  'simit-sade': require('../assets/menu-originals/simit-sade.jpg'),
+  'simit-tereyagli': require('../assets/menu-originals/simit-tereyagli.jpg'),
+  'simit-kasarli': require('../assets/menu-originals/simit-kasarli.jpg'),
+  'simit-zeytinli': require('../assets/menu-originals/simit-zeytinli.jpg'),
+  'sandvic': require('../assets/menu-originals/sandvic.jpg'),
+  'ekler-kg': require('../assets/menu-originals/ekler-kg.jpg'),
+  'snickers-ekler-kg': require('../assets/menu-originals/snickers-ekler-kg.jpg'),
+  'supangle': require('../assets/menu-originals/supangle.jpg'),
+  'profiterol': require('../assets/menu-originals/profiterol.jpg'),
+  'sutlac': require('../assets/menu-originals/sutlac.jpg'),
+  'muhallebi-cesitleri': require('../assets/menu-originals/muhallebi-cesitleri.jpg'),
+  'kazandibi': require('../assets/menu-originals/kazandibi.jpg'),
+  'tahinli': require('../assets/menu-originals/tahinli.jpg'),
+  'elmali': require('../assets/menu-originals/elmali.jpg'),
+  'portakalli': require('../assets/menu-originals/portakalli.jpg'),
+  'havuc-kek': require('../assets/menu-originals/havuc-kek.jpg'),
+  'izmir-bombasi': require('../assets/menu-originals/izmir-bombasi.jpg'),
+  'trilece': require('../assets/menu-originals/trilece.jpg'),
+  'kucuk-cay': require('../assets/menu-originals/kucuk-cay.jpg'),
+  'buyuk-cay': require('../assets/menu-originals/buyuk-cay.jpg'),
 };
 
 export function getProductImage(product: Pick<MenuProduct, 'id'> & { image_url?: string | null }): ImageSourcePropType | null {
   return product.image_url ? { uri: product.image_url } : productPhotos[product.id] ?? null;
+}
+
+export function isIllustrativeProductImage(product: Pick<MenuProduct, 'id'> & { image_url?: string | null }): boolean {
+  return !product.image_url && Boolean(productPhotos[product.id]);
 }

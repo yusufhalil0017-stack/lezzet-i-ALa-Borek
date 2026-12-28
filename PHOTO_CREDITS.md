@@ -1,14 +1,35 @@
-# Temporary menu photo credits
+# Image rights register
 
-The app currently shows representative stock photography by product category. The same small set is reused across products in a category; these are not verified photos of Lezzet-i Âlâ Börek's actual items. Replace them with the shop's own photos before treating them as exact product imagery.
+## Original menu illustrations
 
-All photos below are served from Unsplash and were marked free to use under the Unsplash License on their source pages:
+The 34 images in `assets/menu-originals/` were generated for this project with
+OpenAI ImageGen. Each image is mapped to its product ID in
+`lib/productImages.ts`. They depict the named food in a consistent Turkish
+bakery setting with warm light and dark ceramic plates. These are illustrative
+images and may differ from the restaurant's actual preparation. The app labels
+them as illustrative. The owner can replace individual images in Shop management.
 
-- Bread and bakery hero / bakery card: [Patrick Fore](https://unsplash.com/photos/selective-photo-of-baked-pastry-16Vfy9BfLio)
-- Bakery card: [arh Lee](https://unsplash.com/photos/freshly-baked-croissants-sit-on-a-tray-7Yl_Qhxfgok)
-- Bakery card: [Gunnar Ridderström](https://unsplash.com/photos/freshly-baked-bread-and-pastries-displayed-in-a-bakery-Vw9YiepmkPc)
-- Dessert card: [Yulia Khlebnikova](https://unsplash.com/photos/chocolate-cake-nhwTvI1LIFo)
-- Dessert card: [Josh Keys](https://unsplash.com/photos/assortment-of-sweet-pastries-and-cakes-on-display-dkcEbz5vgeY)
-- Dessert card: [Serghey Savchuk](https://unsplash.com/photos/a-close-up-of-a-pastry-with-a-cup-of-coffee-in-the-background-UU0VNFnTAZc)
-- Drinks card: [Doğan Alpaslan DEMİR](https://unsplash.com/photos/traditional-turkish-tea-in-a-glass-on-a-wooden-table-w-EIoCN75-Q)
-- Drinks card: [Takenori Okada](https://unsplash.com/photos/a-cup-of-tea-on-a-saucer-with-a-spoon-gcLiLh2b05s)
+The hero image remains in `assets/licensed-menu/`; its source is recorded in
+`assets/licensed-menu/sources.json`.
+
+## Current bundled menu images
+
+The app now uses the illustrative photographs in `assets/licensed-menu/`.
+Each source page was checked for the free Unsplash License on 27 December 2026.
+The [source register](assets/licensed-menu/sources.json) records the author,
+source page, license and check date for every bundled photograph.
+The [Unsplash License](https://unsplash.com/license) permits commercial use,
+subject to its terms. The photographs illustrate food categories and may differ
+from the restaurant's actual products. Menu cards identify them as illustrative.
+Products without a suitable image show the existing placeholder.
+
+The older files in `assets/products/` are retained locally for reference and
+are no longer imported into the app. Their original rights remain unverified.
+Do not reuse them until the restaurant establishes permission. Product images
+uploaded through Shop management also require permission from their owners.
+
+## Brand
+
+The restaurant logo and app icon remain in use. The owner should confirm the
+restaurant's rights to the brand and approved logo before submitting. Stock
+photo licensing does not establish rights to the brand or third-party marks.

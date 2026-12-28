@@ -8,6 +8,7 @@ import { registerStaffPushDevice, unregisterStaffPushDevice } from './lib/pushNo
 import { emptyNutritionFacts, nutritionFields } from './lib/nutrition';
 import { getProductImage } from './lib/productImages';
 import { usePullToRefresh } from './lib/usePullToRefresh';
+import ShopModeration from './components/ShopModeration';
 import {
   archiveShopMembership, createShopProduct, fetchShopAdminRole, fetchShopMemberships, fetchShopOrders, fetchShopPlans, fetchShopProducts,
   getShopAdminAuthRedirectUrl, signInShopAdmin, signOutShopAdmin, updateShopOrder,
@@ -17,7 +18,7 @@ import {
 } from './lib/shopAdmin';
 
 type Lang = 'tr' | 'ar' | 'en';
-type Tab = 'home' | 'orders' | 'revenue' | 'products' | 'memberships' | 'customerHistory' | 'plans' | 'staff';
+type Tab = 'home' | 'orders' | 'revenue' | 'products' | 'memberships' | 'customerHistory' | 'plans' | 'staff' | 'moderation';
 
 const planFieldLabels = {
   ar: { price: 'سعر الباقة (TL)', coins: 'رصيد الباقة (Coins)' },
@@ -377,8 +378,9 @@ export default function ShopAdmin({ visible, onClose, lang, passwordSetup = fals
     finally { setBusy(false); }
   };
 
+  const moderationTitle = lang === 'ar' ? 'البلاغات والصور' : lang === 'tr' ? 'Bildirimler ve fotoğraflar' : 'Reports and photos';
   const sectionTitles: Record<Tab, string> = {
-    home: t.home, orders: t.orders, revenue: t.revenue, products: t.products, memberships: t.memberships, customerHistory: t.customerHistory, plans: t.plans, staff: t.staff,
+    home: t.home, orders: t.orders, revenue: t.revenue, products: t.products, memberships: t.memberships, customerHistory: t.customerHistory, plans: t.plans, staff: t.staff, moderation: moderationTitle,
   };
   const memberCustomerGroups = useMemo(() => {
     const groups = new Map<string, { customer_id: string; customer: ShopMembership['customer']; memberships: ShopMembership[]; orders: ShopOrder[] }>();
@@ -457,6 +459,7 @@ export default function ShopAdmin({ visible, onClose, lang, passwordSetup = fals
     { id: 'memberships', title: t.memberships, detail: t.membershipsDetail },
     { id: 'customerHistory', title: t.customerHistory, detail: t.customerHistoryDetail },
     { id: 'plans', title: t.plans, detail: t.plansDetail },
+    ...(staffRole === 'owner' ? [{ id: 'moderation' as const, title: moderationTitle, detail: lang === 'ar' ? 'مراجعة البلاغات وصور العملاء' : lang === 'tr' ? 'Bildirimleri ve müşteri fotoğraflarını inceleyin' : 'Review reports and customer photos' }] : []),
     ...(staffRole === 'owner' ? [{ id: 'staff' as const, title: t.staff, detail: t.staffDetail }] : []),
   ];
   const membershipStatusLabel = (status: string) => status === 'active' ? t.activeMembershipCount
@@ -529,6 +532,7 @@ export default function ShopAdmin({ visible, onClose, lang, passwordSetup = fals
               <Text style={styles.homeCardArrow}>{isRtl ? '‹' : '›'}</Text>
             </TouchableOpacity>)}
           </>}
+          {tab === 'moderation' && staffRole === 'owner' && <ShopModeration lang={lang} />}
           {tab === 'revenue' && (salesSummaryCard ?? <Text style={styles.empty}>{t.loading}</Text>)}
           {tab === 'orders' && <>
             {orders.length ? orders.map((order) => <View key={order.id} style={styles.card}>

@@ -6,3 +6,6 @@ verify_jwt = true
 
 [functions.manage-shop-staff]
 verify_jwt = true
+
+[functions.moderate-customer]
+verify_jwt = true

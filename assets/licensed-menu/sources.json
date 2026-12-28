@@ -1,0 +1,122 @@
+{
+  "borek": {
+    "file": "assets/licensed-menu/borek.jpg",
+    "author": "Murat Demir",
+    "source": "https://unsplash.com/photos/golden-baked-pastry-with-creamy-cheese-filling-d-8fqEUZ7Eg",
+    "license": "https://unsplash.com/license",
+    "checked": "2026-12-27",
+    "title": "Golden baked pastry with creamy cheese filling - Free Photo on Unsplash"
+  },
+  "pastry": {
+    "file": "assets/licensed-menu/pastry.jpg",
+    "author": "Murat Demir",
+    "source": "https://unsplash.com/photos/baked-pastries-on-a-white-cutting-board-jzQTsfmkWpA",
+    "license": "https://unsplash.com/license",
+    "checked": "2026-12-27",
+    "title": "Baked pastries on a white cutting board - Free Photo on Unsplash"
+  },
+  "flatbread": {
+    "file": "assets/licensed-menu/flatbread.jpg",
+    "author": "Yasin Onus",
+    "source": "https://unsplash.com/photos/chef-bakes-cheese-filled-flatbreads-in-a-stone-oven-yIpw2_2cHmg",
+    "license": "https://unsplash.com/license",
+    "checked": "2026-12-27",
+    "title": "Chef bakes cheese-filled flatbreads in a stone oven - Free Photo on Unsplash"
+  },
+  "sesame": {
+    "file": "assets/licensed-menu/sesame.jpg",
+    "author": "Alex Bayev",
+    "source": "https://unsplash.com/photos/a-stack-of-sesame-seed-bagels-sitting-on-top-of-each-other-GckwQOn7D7g",
+    "license": "https://unsplash.com/license",
+    "checked": "2026-12-27",
+    "title": "A stack of sesame seed bagels sitting on top of each other - Free Photo on Unsplash"
+  },
+  "pizza": {
+    "file": "assets/licensed-menu/pizza.jpg",
+    "author": "Ivan Torres",
+    "source": "https://unsplash.com/photos/cheese-pizza-with-tomatoes-and-rosemary-MQUqbmszGGM",
+    "license": "https://unsplash.com/license",
+    "checked": "2026-12-27",
+    "title": "Cheese pizza with tomatoes and rosemary - Free Photo on Unsplash"
+  },
+  "sandwich": {
+    "file": "assets/licensed-menu/sandwich.jpg",
+    "author": "Monaz Hastam",
+    "source": "https://unsplash.com/photos/delicious-ciabatta-sandwich-with-salami-halloumi-greens-and-olives-zEpeBFYlUCY",
+    "license": "https://unsplash.com/license",
+    "checked": "2026-12-27",
+    "title": "Delicious ciabatta sandwich with salami, halloumi, greens, and olives - Free Photo on Unsplash"
+  },
+  "eclair": {
+    "file": "assets/licensed-menu/eclair.jpg",
+    "author": "Max Griss",
+    "source": "https://unsplash.com/photos/a-single-eclair-topped-with-white-chocolate-stick-dDWuzZe-fJM",
+    "license": "https://unsplash.com/license",
+    "checked": "2026-12-27",
+    "title": "A single eclair topped with white chocolate stick - Free Photo on Unsplash"
+  },
+  "cream": {
+    "file": "assets/licensed-menu/cream.jpg",
+    "author": "Vasylyna Kucherepa",
+    "source": "https://unsplash.com/photos/a-row-of-pastries-sitting-on-top-of-a-white-plate-CF2whFLtkiE",
+    "license": "https://unsplash.com/license",
+    "checked": "2026-12-27",
+    "title": "A row of pastries sitting on top of a white plate - Free Photo on Unsplash"
+  },
+  "chocolate": {
+    "file": "assets/licensed-menu/chocolate.jpg",
+    "author": "American Heritage Chocolate",
+    "source": "https://unsplash.com/photos/two-bowls-of-chocolate-pudding-with-raspberries-on-the-side-YxjIO0LmDO0",
+    "license": "https://unsplash.com/license",
+    "checked": "2026-12-27",
+    "title": "Two bowls of chocolate pudding with raspberries on the side - Free Photo on Unsplash"
+  },
+  "rice": {
+    "file": "assets/licensed-menu/rice.jpg",
+    "author": "Lee Milo",
+    "source": "https://unsplash.com/photos/a-glass-jar-filled-with-creamy-dessert-on-a-plate-AuW5yjwnOUo",
+    "license": "https://unsplash.com/license",
+    "checked": "2026-12-27",
+    "title": "A glass jar filled with creamy dessert on a plate - Free Photo on Unsplash"
+  },
+  "caramel": {
+    "file": "assets/licensed-menu/caramel.jpg",
+    "author": "Genri Kura",
+    "source": "https://unsplash.com/photos/a-small-glass-dish-of-caramel-sauce-on-a-table-wygcS3YUfRA",
+    "license": "https://unsplash.com/license",
+    "checked": "2026-12-27",
+    "title": "A small glass dish of caramel sauce on a table - Free Photo on Unsplash"
+  },
+  "apple": {
+    "file": "assets/licensed-menu/apple.jpg",
+    "author": "Patrick Fore",
+    "source": "https://unsplash.com/photos/brown-pastry-on-brown-wooden-table-LDnctIMQGeY",
+    "license": "https://unsplash.com/license",
+    "checked": "2026-12-27",
+    "title": "Apple crumble pie on wooden table - Free Photo on Unsplash"
+  },
+  "orange": {
+    "file": "assets/licensed-menu/orange.jpg",
+    "author": "Gaby Yerden",
+    "source": "https://unsplash.com/photos/sliced-bread-with-sliced-orange-fruit-on-white-ceramic-plate-dky1vagjLmI",
+    "license": "https://unsplash.com/license",
+    "checked": "2026-12-27",
+    "title": "Poppy seed loaf cake with oranges - Free Photo on Unsplash"
+  },
+  "carrot": {
+    "file": "assets/licensed-menu/carrot.jpg",
+    "author": "Orkun Orcan",
+    "source": "https://unsplash.com/photos/a-piece-of-carrot-cake-on-a-plate-with-a-fork-EvfXG4aK9d8",
+    "license": "https://unsplash.com/license",
+    "checked": "2026-12-27",
+    "title": "A piece of carrot cake on a plate with a fork - Free Photo on Unsplash"
+  },
+  "tea": {
+    "file": "assets/licensed-menu/tea.jpg",
+    "author": "Atiyeh Fathi",
+    "source": "https://unsplash.com/photos/a-glass-of-tea-on-a-saucer-zaqre_FfxZQ",
+    "license": "https://unsplash.com/license",
+    "checked": "2026-12-27",
+    "title": "A glass of tea on a saucer - Free Photo on Unsplash"
+  }
+}

@@ -4,7 +4,7 @@ import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-
 import * as ImagePicker from 'expo-image-picker';
 import * as Linking from 'expo-linking';
 import { BlurView } from 'expo-blur';
-import { completeCustomerProfile, createCustomerAccount, fetchCustomerAccountProfile, finishCustomerAuthCallback, resendCustomerConfirmation, saveCustomerAccountProfile, sendCustomerPasswordReset, signInCustomerAccount, signOutCustomerAccount, updateCustomerEmail, updateCustomerPassword, uploadCustomerAvatar, type CustomerAccountProfile } from './lib/customerAccounts';
+import { completeCustomerProfile, createCustomerAccount, deleteCustomerAccount, fetchCustomerAccountProfile, finishCustomerAuthCallback, resendCustomerConfirmation, saveCustomerAccountProfile, sendCustomerPasswordReset, signInCustomerAccount, signOutCustomerAccount, updateCustomerEmail, updateCustomerPassword, uploadCustomerAvatar, type CustomerAccountProfile } from './lib/customerAccounts';
 import { registerCustomerPushDevice, unregisterCustomerPushDevice } from './lib/pushNotifications';
 import { customerSupabase } from './lib/supabase';
 import { fetchShopAdminRole, finishShopAdminAuthCallback } from './lib/shopAdmin';
@@ -14,16 +14,26 @@ import { fetchCustomerMembership, type CustomerMembership } from './lib/membersh
 import { fetchMembershipPlans, type MembershipPlan } from './lib/plans';
 import { nutritionFields } from './lib/nutrition';
 import ShopAdmin from './ShopAdmin';
-import { getProductImage, heroImage } from './lib/productImages';
+import { getProductImage, heroImage, isIllustrativeProductImage } from './lib/productImages';
 import { fetchCustomerCoinHistory, type MembershipCoinOrder } from './lib/membershipCoins';
 import { fetchCustomerOrderHistory, type CustomerOrderHistoryItem } from './lib/customerOrderHistory';
 import { usePullToRefresh } from './lib/usePullToRefresh';
 import CustomerTabBar, { type CustomerTab } from './components/CustomerTabBar';
+import CustomerReportModal from './components/CustomerReportModal';
+import { useCustomerAvatarUrl } from './lib/customerAvatar';
+import CustomerOnboarding, { markOnboardingSeen, onboardingLabel, readGuideLanguage, readOnboardingSeen, saveGuideLanguage } from './components/CustomerOnboarding';
+import LaunchSplashGate from './components/LaunchSplash';
 
 type Lang = 'tr' | 'ar' | 'en';
 
 const PRIVACY_POLICY_URL = 'https://lezzet-i-ala-borek.expo.app/privacy-policy.html';
 const TERMS_OF_SERVICE_URL = 'https://lezzet-i-ala-borek.expo.app/terms-of-service.html';
+
+const deletionCopy = {
+  en: { title: 'Delete account', warning: 'Permanently delete your account and personal profile. Active memberships and unfinished orders will be cancelled. Limited records may be kept where legally required.', cancel: 'Cancel', error: 'Your account could not be deleted. Please try again.', protected: 'This shop owner account is protected. Contact the shop for assistance.' },
+  ar: { title: 'حذف الحساب', warning: 'سيُحذف حسابك وملفك الشخصي نهائيًا. ستُلغى العضويات النشطة والطلبات غير المكتملة. قد تُحفظ سجلات محدودة للمتطلبات القانونية.', cancel: 'إلغاء', error: 'تعذّر حذف الحساب. يرجى المحاولة مجددًا.', protected: 'حساب مالك المحل محمي. تواصل مع المحل للمساعدة.' },
+  tr: { title: 'Hesabı sil', warning: 'Hesabınız ve kişisel profiliniz kalıcı olarak silinir. Etkin üyelikler ve tamamlanmamış siparişler iptal edilir. Yasal zorunluluklar için sınırlı kayıtlar saklanabilir.', cancel: 'Vazgeç', error: 'Hesabınız silinemedi. Lütfen tekrar deneyin.', protected: 'Bu mağaza sahibi hesabı korunmaktadır. Yardım için mağazayla iletişime geçin.' },
+};
 
 // A Site URL fallback can omit the flow parameter from a PKCE callback.
 function getCallbackFlow(url: string): string | null {
@@ -123,7 +133,7 @@ const orderMethodCopy = {
 } as const;
 
 export default function App() {
-  return <SafeAreaProvider><AppContent /></SafeAreaProvider>;
+  return <SafeAreaProvider><LaunchSplashGate><AppContent /></LaunchSplashGate></SafeAreaProvider>;
 }
 
 function AppContent() {
@@ -133,6 +143,31 @@ function AppContent() {
   const [activeTab, setActiveTab] = useState<CustomerTab>('home');
   const [nutritionProduct, setNutritionProduct] = useState<MenuProduct | null>(null);
   const [lang, setLang] = useState<Lang>('tr');
+  const [onboardingVisible, setOnboardingVisible] = useState(false);
+  const [welcomeLanguageVisible, setWelcomeLanguageVisible] = useState(false);
+  useEffect(() => {
+    let active = true;
+    void Promise.all([readOnboardingSeen(), Linking.getInitialURL().catch(() => null), readGuideLanguage()]).then(([seen, url, savedLanguage]) => {
+      // Authentication callbacks must remain available immediately.
+      const authCallback = !!url && /auth\/callback|[?&#](?:code|access_token|error)=/i.test(url);
+      if (active && savedLanguage) setLang(savedLanguage);
+      if (active && !seen && !authCallback) setWelcomeLanguageVisible(true);
+    });
+    return () => { active = false; };
+  }, []);
+  const closeOnboarding = () => {
+    setOnboardingVisible(false);
+    void markOnboardingSeen();
+  };
+  const changeLanguage = (language: Lang) => {
+    setLang(language);
+    void saveGuideLanguage(language);
+  };
+  const startWelcomeGuide = (language: Lang) => {
+    changeLanguage(language);
+    setWelcomeLanguageVisible(false);
+    setOnboardingVisible(true);
+  };
   const [products, setProducts] = useState<MenuProduct[]>([]);
   const [membershipPlans, setMembershipPlans] = useState<MembershipPlan[]>([]);
   const [menuStatus, setMenuStatus] = useState<'loading' | 'ready' | 'error' | 'empty'>('loading');
@@ -148,6 +183,10 @@ function AppContent() {
   const [generalError, setGeneralError] = useState('');
   const [profileVisible, setProfileVisible] = useState(false);
   const [profilePasswordVisible, setProfilePasswordVisible] = useState(false);
+  const [deleteVisible, setDeleteVisible] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+  const [canDeleteAccount, setCanDeleteAccount] = useState(false);
   const [profileName, setProfileName] = useState('');
   const [profileEmail, setProfileEmail] = useState('');
   const [profilePhone, setProfilePhone] = useState('');
@@ -170,6 +209,8 @@ function AppContent() {
   const [resendConfirmationAvailable, setResendConfirmationAvailable] = useState(false);
   const [savingCustomer, setSavingCustomer] = useState(false);
   const [customerProfile, setCustomerProfile] = useState<CustomerAccountProfile | null>(null);
+  const [reportVisible, setReportVisible] = useState(false);
+  const displayAvatarUrl = useCustomerAvatarUrl(customerProfile?.avatarUrl, customerProfile);
   const [customerPushToken, setCustomerPushToken] = useState<string | null>(null);
   const [customerMembership, setCustomerMembership] = useState<CustomerMembership | null>(null);
   const [membershipLookupError, setMembershipLookupError] = useState(false);
@@ -193,9 +234,32 @@ function AppContent() {
   const c = customerWords[lang];
   const authText = customerAuthCopy[lang];
   const profileText = profileWords[lang];
+  useEffect(() => {
+    // Reset after the new tab has rendered so the previous scroll position
+    // cannot carry over to a short or still-loading screen.
+    mainScrollRef.current?.scrollTo({ y: 0, animated: false });
+  }, [activeTab]);
+  useEffect(() => {
+    if (profileMessage !== profileText.saved) return;
+    const timer = setTimeout(() => setProfileMessage(''), 2000);
+    return () => clearTimeout(timer);
+  }, [profileMessage, profileText.saved]);
   const orderMethodText = orderMethodCopy[lang];
   const coinText = coinCopy[lang];
   const membershipInfo = membershipInfoCopy[lang];
+  useEffect(() => {
+    let active = true;
+    setCanDeleteAccount(false);
+    if (customerProfile && customerSupabase) {
+      void (async () => {
+        try {
+          const { data, error } = await customerSupabase.rpc('can_delete_customer_account');
+          if (active) setCanDeleteAccount(!error && data === true);
+        } catch { if (active) setCanDeleteAccount(false); }
+      })();
+    }
+    return () => { active = false; };
+  }, [customerProfile?.id]);
   const loadProducts = useCallback(async (silent = false) => {
     if (!silent) setMenuStatus('loading');
     try {
@@ -242,7 +306,7 @@ function AppContent() {
       return;
     }
     void loadCustomerOrders();
-  }, [customerProfile, loadCustomerOrders]);
+  }, [customerProfile?.id, loadCustomerOrders]);
   const customerPull = usePullToRefresh({ enabled: Platform.OS === 'web', refreshing, onRefresh: refreshApp });
   const finishCustomerLogin = useCallback(async (profile: CustomerAccountProfile) => {
     setCustomerProfile(profile);
@@ -402,7 +466,7 @@ function AppContent() {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'orders', filter: `customer_id=eq.${customerProfile.id}` }, () => { void loadCustomerOrders(); });
     channel.subscribe();
     return () => { void client.removeChannel(channel); };
-  }, [customerProfile, loadCoinHistory, loadCustomerOrders]);
+  }, [customerProfile?.id, loadCoinHistory, loadCustomerOrders]);
   useEffect(() => { void loadProducts(); }, [loadProducts]);
   useEffect(() => { void fetchMembershipPlans().then(setMembershipPlans).catch(() => setMembershipPlans([])); }, []);
   const count = useMemo(() => Object.values(cart).reduce((a, b) => a + b, 0), [cart]);
@@ -604,11 +668,14 @@ function AppContent() {
     setCustomerPrompt(true);
   };
   const selectCustomerTab = (tab: CustomerTab) => {
+    if (tab !== activeTab) {
+      setProfileMessage('');
+      setProfileError('');
+    }
     setActiveTab(tab);
     setShowPlans(false);
     setMembershipAction(null);
     setMembershipActionError('');
-    mainScrollRef.current?.scrollTo({ y: 0, animated: false });
   };
   const sendMembershipRequest = async (kind: 'change' | 'cancel') => {
     if (!customerMembership || !customerProfile) return;
@@ -637,17 +704,22 @@ function AppContent() {
     finally { setSavingProfile(false); }
   };
   const changeProfilePhoto = async () => {
+    if (!customerProfile || savingProfile) return;
     setProfileError(''); setProfileMessage('');
     try {
       const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!permission.granted) { setProfileError(profileText.photoError); return; }
-      const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], quality: 0.85 });
+      // The native editor lets customers move and zoom the photo before confirming.
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'], allowsEditing: true, aspect: [1, 1], shape: 'oval', quality: 0.8,
+      });
       if (result.canceled || !result.assets[0]) return;
       setSavingProfile(true);
       const avatarUrl = await uploadCustomerAvatar(result.assets[0].uri, result.assets[0].mimeType);
-      const profile = await saveCustomerAccountProfile({ name: profileName || customerProfile?.name || '', phone: profilePhone, avatarUrl });
+      // Changing a photo must not save unrelated, unfinished profile edits.
+      const profile = await saveCustomerAccountProfile({ name: customerProfile.name, phone: customerProfile.phone, avatarUrl });
       setCustomerProfile(profile); setCustomerName(profile.name); setCustomerPhone(profile.phone);
-      setProfileName(profile.name); setProfilePhone(profile.phone); setProfileMessage(profileText.saved);
+      setProfileMessage(profileText.saved);
     } catch {
       setProfileError(profileText.photoError);
     } finally { setSavingProfile(false); }
@@ -670,6 +742,32 @@ function AppContent() {
     try { await updateCustomerEmail(email); setProfileMessage(profileText.emailSent); }
     catch { setProfileError(profileText.error); }
     finally { setSavingProfile(false); }
+  };
+  const confirmDeleteCustomer = async () => {
+    if (deletingAccount) return;
+    setDeletingAccount(true);
+    setDeleteError('');
+    try {
+      await deleteCustomerAccount();
+      setDeleteVisible(false);
+      setCustomerProfile(null);
+      setCustomerMembership(null);
+      setCustomerOrders([]);
+      setCoinHistory([]);
+      setCoinHistoryStatus('idle');
+      setCustomerPushToken(null);
+      setCustomerName('');
+      setCustomerEmail('');
+      setCustomerPhone('');
+      setCustomerPassword('');
+      setCustomerConsent(false);
+      setAccountMessage('');
+      setCheckout(false);
+      setOrderId(null);
+      setActiveTab('home');
+    } catch (error) {
+      setDeleteError(error instanceof Error && error.message === 'SHOP_OWNER_ACCOUNT_PROTECTED' ? deletionCopy[lang].protected : deletionCopy[lang].error);
+    } finally { setDeletingAccount(false); }
   };
   const signOutCustomer = async (switchAccount = true) => {
     try {
@@ -766,9 +864,9 @@ function AppContent() {
         <ImageBackground source={heroImage} resizeMode="cover" imageStyle={styles.heroImage} style={[styles.hero, styles.centeredSection, { height: windowWidth < 600 ? Math.max(280, Math.min(360, windowWidth * 0.9)) : 380 }]}>
           <View pointerEvents="none" style={styles.heroShade} />
           <View style={[styles.topline, isRtl && styles.rowRtl]}><Image source={require('./assets/restaurant-logo.png')} style={styles.restaurantLogo} resizeMode="contain" accessibilityLabel="Lezzet-i Âlâ Börek" /><Text style={styles.brandSmall}>LEZZET-İ ÂLÂ BÖREK</Text>
-            <View style={styles.languages}>{(['tr', 'ar', 'en'] as Lang[]).map((l) => <TouchableOpacity key={l} onPress={() => setLang(l)}><Text style={[styles.lang, lang === l && styles.langOn]}>{l.toUpperCase()}</Text></TouchableOpacity>)}</View>
+            <View style={styles.languages}>{(['tr', 'ar', 'en'] as Lang[]).map((l) => <TouchableOpacity key={l} onPress={() => changeLanguage(l)}><Text style={[styles.lang, lang === l && styles.langOn]}>{l.toUpperCase()}</Text></TouchableOpacity>)}</View>
             <TouchableOpacity accessibilityRole="button" accessibilityLabel={profileText.title} style={styles.profileAvatarButton} onPress={() => selectCustomerTab('profile')}>
-              {customerProfile?.avatarUrl ? <Image source={{ uri: customerProfile.avatarUrl }} style={styles.profileAvatar} /> : <View style={styles.personMark} accessible={false}><View style={styles.personHead} /><View style={styles.personBody} /></View>}
+              {displayAvatarUrl ? <Image source={{ uri: displayAvatarUrl }} style={styles.profileAvatar} /> : <View style={styles.personMark} accessible={false}><View style={styles.personHead} /><View style={styles.personBody} /></View>}
             </TouchableOpacity>
           </View>
           <Text style={styles.title}>Lezzet-i Âlâ{ '\n' }Börek</Text>
@@ -794,24 +892,34 @@ function AppContent() {
         {activeTab === 'profile' && <View style={styles.profilePage}>
           {customerProfile ? <>
             <View style={[styles.profileSummaryCard, isRtl && styles.rowRtl]}>
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel={profileText.photo} style={styles.profilePageAvatarButton} onPress={() => openCustomerProfile()}>
-                {customerProfile.avatarUrl ? <Image source={{ uri: customerProfile.avatarUrl }} style={styles.profilePageAvatar} /> : <View style={styles.profilePersonMark} accessible={false}><View style={styles.profilePersonHead} /><View style={styles.profilePersonBody} /></View>}
+              <TouchableOpacity disabled={savingProfile} accessibilityRole="button" accessibilityLabel={profileText.photo} style={styles.profilePageAvatarButton} onPress={() => void changeProfilePhoto()}>
+                {displayAvatarUrl ? <Image source={{ uri: displayAvatarUrl }} style={styles.profilePageAvatar} /> : <View style={styles.profilePersonMark} accessible={false}><View style={styles.profilePersonHead} /><View style={styles.profilePersonBody} /></View>}
               </TouchableOpacity>
-              <View style={styles.profileSummaryCopy}><Text style={[styles.profileSummaryName, isRtl && styles.textRtl]}>{customerProfile.name}</Text><Text style={[styles.profileSummaryEmail, isRtl && styles.textRtl]}>{customerProfile.email}</Text></View>
+              <View style={styles.profileSummaryCopy}><Text style={[styles.profileSummaryName, isRtl && styles.textRtl]}>{customerProfile.name}</Text><Text style={[styles.profileSummaryEmail, isRtl && styles.textRtl]}>{customerProfile.email}</Text>
+                <TouchableOpacity disabled={savingProfile} accessibilityRole="button" onPress={() => void changeProfilePhoto()}><Text style={styles.profilePhotoLink}>{savingProfile ? '…' : profileText.photo}</Text></TouchableOpacity>
+              </View>
             </View>
+            {profileError ? <Text accessibilityRole="alert" style={styles.customerError}>{profileError}</Text> : null}
+            {profileMessage && !profileVisible && !profilePasswordVisible ? <Text accessibilityLiveRegion="polite" style={styles.profileSuccess}>{profileMessage}</Text> : null}
             <View style={styles.accountPageCard}>
               <Text style={[styles.accountPageSection, isRtl && styles.textRtl]}>{customerPageCopy[lang].account}</Text>
               <TouchableOpacity style={[styles.accountPageRow, isRtl && styles.rowRtl]} onPress={() => selectCustomerTab('history')}><Text style={[styles.accountPageRowText, isRtl && styles.textRtl]}>{customerPageCopy[lang].history}</Text><Text style={styles.accountPageChevron}>›</Text></TouchableOpacity>
               <TouchableOpacity style={[styles.accountPageRow, isRtl && styles.rowRtl]} onPress={() => selectCustomerTab('membership')}><Text style={[styles.accountPageRowText, isRtl && styles.textRtl]}>{customerPageCopy[lang].membership}</Text><Text style={styles.accountPageChevron}>›</Text></TouchableOpacity>
               <TouchableOpacity style={[styles.accountPageRow, isRtl && styles.rowRtl]} onPress={openCustomerProfile}><Text style={[styles.accountPageRowText, isRtl && styles.textRtl]}>{customerPageCopy[lang].settings}</Text><Text style={styles.accountPageChevron}>›</Text></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" style={[styles.accountPageRow, isRtl && styles.rowRtl]} onPress={() => setReportVisible(true)}><Text style={[styles.accountPageRowText, isRtl && styles.textRtl]}>{lang === 'ar' ? 'الإبلاغ عن مشكلة' : lang === 'tr' ? 'Sorun bildir' : 'Report a problem'}</Text><Text style={styles.accountPageChevron}>›</Text></TouchableOpacity>
             </View>
             <View style={styles.accountPageCard}>
               <Text style={[styles.accountPageSection, isRtl && styles.textRtl]}>{customerPageCopy[lang].actions}</Text>
               <TouchableOpacity style={[styles.accountPageRow, isRtl && styles.rowRtl]} onPress={() => void signOutCustomer(true)}><Text style={[styles.accountPageRowText, isRtl && styles.textRtl]}>{profileText.switchAccount}</Text><Text style={styles.accountPageChevron}>›</Text></TouchableOpacity>
+              {canDeleteAccount && <TouchableOpacity accessibilityRole="button" style={[styles.accountPageRow, isRtl && styles.rowRtl]} onPress={() => { setDeleteError(''); setDeleteVisible(true); }}><Text style={[styles.accountPageRowText, { color: '#ff9387' }, isRtl && styles.textRtl]}>{deletionCopy[lang].title}</Text><Text style={styles.accountPageChevron}>›</Text></TouchableOpacity>}
             </View>
           </> : <View style={styles.accountPageCard}><Text style={[styles.explain, isRtl && styles.textRtl]}>{customerPageCopy[lang].profileHint}</Text><TouchableOpacity style={styles.customerSave} onPress={openCustomerSignIn}><Text style={styles.customerSaveText}>{customerPageCopy[lang].signIn}</Text></TouchableOpacity></View>}
           <View style={styles.accountPageCard}>
             <Text style={[styles.accountPageSection, isRtl && styles.textRtl]}>{generalCopy[lang].general}</Text>
+            <TouchableOpacity accessibilityRole="button" style={[styles.accountPageRow, isRtl && styles.rowRtl]} onPress={() => setOnboardingVisible(true)}>
+              <Text style={styles.generalIcon}>ⓘ</Text>
+              <Text style={[styles.accountPageRowText, isRtl && styles.textRtl]}>{onboardingLabel(lang)}</Text><Text style={styles.accountPageChevron}>{isRtl ? '‹' : '›'}</Text>
+            </TouchableOpacity>
             {(['terms'] as const).map(item => <TouchableOpacity key={item} accessibilityRole="button" style={[styles.accountPageRow, isRtl && styles.rowRtl]} onPress={() => { void Linking.openURL(TERMS_OF_SERVICE_URL + '?lang=' + lang); }}>
               <Text style={styles.generalIcon}>▤</Text>
               <Text style={[styles.accountPageRowText, isRtl && styles.textRtl]}>{generalCopy[lang][item]}</Text><Text style={styles.accountPageChevron}>{isRtl ? '‹' : '›'}</Text>
@@ -952,6 +1060,7 @@ function AppContent() {
             {getProductImage(p) ? <Image source={getProductImage(p)!} accessibilityLabel={label(p)} style={styles.productPhoto} resizeMode="cover" /> : <View style={styles.productPhotoPlaceholder}><Text style={styles.productPhotoPlaceholderMark}>▧</Text><Text style={styles.productPhotoPlaceholderText}>{photoComingCopy[lang]}</Text></View>}
             <View style={styles.productCardBody}>
               <Text numberOfLines={2} style={[styles.productName, isRtl && styles.textRtl]}>{label(p)}</Text><Text style={[styles.productSub, isRtl && styles.textRtl]}>{p.price} TL</Text>
+              {isIllustrativeProductImage(p) && <Text style={{ color: '#b9ada3', fontSize: 10, marginTop: 3 }}>{lang === 'ar' ? 'صورة توضيحية' : lang === 'tr' ? 'Temsili fotoğraf' : 'Illustrative photo'}</Text>}
               <TouchableOpacity onPress={() => setNutritionProduct(p)} style={styles.nutritionLink}><Text style={styles.nutritionLinkText}>{lang === 'ar' ? 'المعلومات الغذائية' : lang === 'tr' ? 'Besin değerleri' : 'Nutrition facts'}</Text></TouchableOpacity>
             </View>
             <View style={[styles.productActions, isRtl && styles.rowRtl]}>
@@ -964,7 +1073,7 @@ function AppContent() {
         </View>
       </ScrollView>
       {count > 0 && activeTab === 'menu' && <TouchableOpacity style={[styles.cartBar, styles.cartBarFrame, styles.cartBarAboveTabs, isRtl && styles.rowRtl]} onPress={() => selectCustomerTab('cart')}><Text style={[styles.cartLabel, isRtl && styles.textRtl]}>{count} {t.items} · {t.pickup}</Text><View style={styles.checkoutButton}><Text style={styles.checkoutButtonText}>{customerPageCopy[lang].cart}</Text></View></TouchableOpacity>}
-      {!checkout && <CustomerTabBar activeTab={activeTab === 'history' ? 'profile' : activeTab} lang={lang} avatarUrl={customerProfile?.avatarUrl ?? null} onSelect={selectCustomerTab} />}
+      {!checkout && <CustomerTabBar activeTab={activeTab === 'history' ? 'profile' : activeTab} lang={lang} avatarUrl={displayAvatarUrl} onSelect={selectCustomerTab} />}
       {checkout && <View style={styles.checkoutOverlay}><TouchableOpacity style={StyleSheet.absoluteFill} accessible={false} activeOpacity={1} onPress={() => setCheckout(false)} /><ScrollView style={[styles.checkoutCard, styles.checkoutCardFrame]} contentContainerStyle={styles.checkoutContent}><TouchableOpacity onPress={() => setCheckout(false)}><Text style={[styles.back, isRtl && styles.textRtl]}>{'‹  '}{t.back}</Text></TouchableOpacity><Text style={[styles.checkoutTitle, isRtl && styles.textRtl]}>{t.checkout}</Text><Text style={[styles.checkoutMode, isRtl && styles.textRtl]}>{t.pickup}</Text>
         {orderId ? <View style={styles.orderConfirmation}><Text style={[styles.orderSuccess, isRtl && styles.textRtl]}>{t.orderSuccess}</Text><Text style={styles.orderNumber}>{t.orderNumber}: {orderId.slice(0, 8).toUpperCase()}</Text><View style={styles.orderDueRow}><Text style={[styles.orderDueLabel, isRtl && styles.textRtl]}>{t.amountDueAtShop}</Text><Text style={styles.orderDueAmount}>{orderDueAtShop.toLocaleString(lang)} TL</Text></View></View> : <>
         {activeMembership && count > 0 && !selectedPlan && <View style={paymentStyles.paymentOptions}><Text style={[styles.renewalTitle, isRtl && styles.textRtl]}>{orderMethodText.title}</Text>
@@ -1054,6 +1163,9 @@ function AppContent() {
           </ScrollView>
         </KeyboardAvoidingView>
       </Modal>
+      <CustomerOnboarding visible={onboardingVisible || welcomeLanguageVisible} choosingLanguage={welcomeLanguageVisible}
+        lang={lang} onLanguage={changeLanguage} onContinue={startWelcomeGuide} onClose={closeOnboarding} />
+      <CustomerReportModal visible={reportVisible} onClose={() => setReportVisible(false)} lang={lang} />
       <Modal visible={generalPage !== null} transparent animationType="fade" onRequestClose={() => setGeneralPage(null)}>
         <View style={styles.customerBackdrop}>
           <TouchableOpacity style={StyleSheet.absoluteFill} accessible={false} activeOpacity={1} onPress={() => setGeneralPage(null)} />
@@ -1069,6 +1181,18 @@ function AppContent() {
           </View>
         </View>
       </Modal>
+      <Modal visible={deleteVisible} transparent animationType="fade" onRequestClose={() => { if (!deletingAccount) setDeleteVisible(false); }}>
+        <View style={[styles.customerBackdrop, styles.profileBackdrop]}>
+          <TouchableOpacity style={StyleSheet.absoluteFill} accessible={false} activeOpacity={1} onPress={() => { if (!deletingAccount) setDeleteVisible(false); }} />
+          <View style={styles.profilePasswordCard}>
+            <Text style={[styles.profileTitle, isRtl && styles.textRtl]}>{deletionCopy[lang].title}</Text>
+            <Text style={[styles.explain, isRtl && styles.textRtl]}>{deletionCopy[lang].warning}</Text>
+            {deleteError ? <Text accessibilityRole="alert" style={styles.customerError}>{deleteError}</Text> : null}
+            <TouchableOpacity accessibilityRole="button" disabled={deletingAccount} style={[styles.customerSave, { backgroundColor: '#a83229' }, deletingAccount && styles.customerSaveDisabled]} onPress={() => void confirmDeleteCustomer()}><Text style={styles.customerSaveText}>{deletingAccount ? '…' : deletionCopy[lang].title}</Text></TouchableOpacity>
+            <TouchableOpacity disabled={deletingAccount} style={styles.customerSkip} onPress={() => setDeleteVisible(false)}><Text style={styles.customerSkipText}>{deletionCopy[lang].cancel}</Text></TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
       <Modal visible={profileVisible} transparent animationType="fade" onRequestClose={() => setProfileVisible(false)}>
         <View style={[styles.customerBackdrop, styles.profileBackdrop]}>
           <BlurView pointerEvents="none" tint="dark" intensity={68} style={StyleSheet.absoluteFill} />
@@ -1077,7 +1201,7 @@ function AppContent() {
           <ScrollView style={styles.customerModalScroll} contentContainerStyle={styles.profileCard} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
             <View style={styles.profileHeadingRow}>
             <TouchableOpacity disabled={savingProfile} accessibilityRole="button" accessibilityLabel={profileText.photo} style={[styles.profilePhotoButton, { backgroundColor: '#d9c18c' }]} onPress={() => void changeProfilePhoto()}>
-                {customerProfile?.avatarUrl ? <Image source={{ uri: customerProfile.avatarUrl }} style={styles.profilePhoto} /> : <View style={styles.profilePersonMark} accessible={false}><View style={styles.profilePersonHead} /><View style={styles.profilePersonBody} /></View>}
+              {displayAvatarUrl ? <Image source={{ uri: displayAvatarUrl }} style={styles.profilePhoto} /> : <View style={styles.profilePersonMark} accessible={false}><View style={styles.profilePersonHead} /><View style={styles.profilePersonBody} /></View>}
               </TouchableOpacity>
               <View style={styles.profileHeadingCopy}>
                 <Text style={[styles.profileTitle, isRtl && styles.textRtl]}>{customerProfile?.name || profileText.title}</Text>

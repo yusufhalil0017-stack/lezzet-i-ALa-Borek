@@ -16,9 +16,10 @@
     },
     "android": {
       "package": "io.kktc.cafe",
+      "icon": "./assets/android-icon-legacy.png",
       "adaptiveIcon": {
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/icon.png"
+        "backgroundColor": "#14151e"
       }
     },
     "plugins": [
@@ -41,6 +42,6 @@
         "projectId": "c7b035a5-934c-465a-a061-08c5e32b55b7"
       }
     },
-    "owner": "yusuf-khaill4"
+    "owner": "lezzet-i-ala-borek"
   }
 }

@@ -4,9 +4,17 @@
   "private": true,
   "main": "node_modules/expo/AppEntry.js",
   "scripts": {
+    "eas-build-post-install": "node scripts/configure-eas-android-gradle.cjs",
     "start": "expo start",
     "ios": "expo run:ios",
     "android": "expo run:android"
+  },
+  "expo": {
+    "autolinking": {
+      "android": {
+        "buildFromSource": [".*"]
+      }
+    }
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.0.0",

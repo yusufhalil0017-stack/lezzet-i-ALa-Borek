@@ -143,8 +143,8 @@ export async function uploadCustomerAvatar(uri: string, mimeType?: string | null
     cacheControl: '3600',
   });
   if (error) throw error;
-  const { data: publicUrl } = customerSupabase.storage.from('customer-avatars').getPublicUrl(path);
-  return `${publicUrl.publicUrl}?v=${Date.now()}`;
+  // Store the stable path; the client requests a short-lived URL for display.
+  return path;
 }
 
 export async function finishCustomerAuthCallback(url: string): Promise<{ user: User; profile: CustomerAccountProfile }> {
@@ -179,5 +179,28 @@ export async function signOutCustomerAccount() {
   if (!customerSupabase) return;
   const { error } = await customerSupabase.auth.signOut({ scope: 'local' });
   if (error) throw error;
+}
+
+export async function deleteCustomerAccount() {
+  if (!customerSupabase) throw new Error('SUPABASE_NOT_CONFIGURED');
+  const { data: sessionData, error: sessionError } = await customerSupabase.auth.getSession();
+  if (sessionError || !sessionData.session) throw new Error('CUSTOMER_SIGN_IN_REQUIRED');
+  const { data, error } = await customerSupabase.functions.invoke('delete-customer-account');
+  if (error) {
+    // Supabase returns the function response on the error context for non-2xx replies.
+    const response = (error as { context?: Response }).context;
+    if (response && typeof response.json === 'function') {
+      try {
+        const body = await response.json() as { error?: string };
+        if (body.error === 'SHOP_OWNER_ACCOUNT_PROTECTED') throw new Error(body.error);
+      } catch (parsedError) {
+        if (parsedError instanceof Error && parsedError.message === 'SHOP_OWNER_ACCOUNT_PROTECTED') throw parsedError;
+      }
+    }
+    throw new Error('ACCOUNT_DELETION_FAILED');
+  }
+  if (!data?.deleted) throw new Error('ACCOUNT_DELETION_FAILED');
+  // The Auth user no longer exists, so clear the local session even if signOut fails.
+  await customerSupabase.auth.signOut({ scope: 'local' });
 }
 

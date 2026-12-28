@@ -9,13 +9,14 @@ const content = {
     privacyIntro: 'This policy explains how Lezzet-i Âlâ Börek handles personal information when you use our app or website.',
     termsIntro: 'These terms explain how to use the Lezzet-i Âlâ Börek ordering and membership service.',
     privacySections: [
+      ['Reports and moderation', 'If you report an issue, we store your account identifier, the report and its time for review. The restaurant owner can review profile photos and may record moderation actions, including reasons for blocking an account or removing a photo.'],
       ['Who we are', 'Lezzet-i Âlâ Börek operates this service. You can contact us using the details below for privacy questions or requests.'],
       ['Information we collect', 'When you create an account, we process your name, email, optional phone number and authentication information. If you add a profile photo, we store it to display in your profile. Orders include products, quantities, prices, time, status and payment confirmation. Membership records include the plan, dates, Coins balance and usage.'],
       ['How we use it', 'We use this information to sign you in, manage orders and memberships, confirm payments at the shop, provide support, protect the service and meet applicable legal or accounting obligations. Browsing the menu does not require an account.'],
       ['Notifications', 'If you allow push notifications, we process a device push token and language preference to send relevant order or membership updates. You can turn notifications off in your device settings.'],
       ['Sharing and service providers', 'Authorized shop staff can access information needed to manage orders and memberships. Supabase provides authentication, database and storage services. Expo and the relevant Apple or Google platform may deliver notifications. Our configured email provider may send account and password-reset emails. Providers may process data in countries where their systems operate.'],
       ['Payments and tracking', 'Payments are made at the shop. The app does not collect card or bank details. We do not sell personal information or use it for third-party advertising. Essential session storage keeps you signed in.'],
-      ['Retention and your choices', 'We keep information as needed to provide the service and meet applicable legal, tax and accounting obligations. Contact us to request access, correction or deletion of your account and personal data. Some records may need to be retained where the law requires it.'],
+      ['Retention and your choices', 'We keep information as needed to provide the service and meet applicable legal, tax and accounting obligations. Customers can request permanent deletion in Profile → Account actions → Delete account. Active memberships and unfinished orders are cancelled and personal profile details are removed. Limited records may be retained when required by law. Contact us for access, correction or help with deletion.'],
       ['Security and updates', 'We use access controls and service-provider safeguards to protect information. No online service can guarantee absolute security. We will update this page and its date when this policy changes.']
     ],
     termsSections: [
@@ -32,13 +33,14 @@ const content = {
     privacyIntro: 'Bu politika, Lezzet-i Âlâ Börek uygulamasını veya web sitesini kullandığınızda kişisel bilgilerin nasıl işlendiğini açıklar.',
     termsIntro: 'Bu şartlar, Lezzet-i Âlâ Börek sipariş ve üyelik hizmetinin kullanımını açıklar.',
     privacySections: [
+      ['Bildirimler ve moderasyon', 'Bir sorun bildirdiğinizde hesap kimliğinizi, bildirimi ve zamanını inceleme için saklarız. Restoran sahibi profil fotoğraflarını inceleyebilir ve hesap engelleme veya fotoğraf kaldırma nedenleri dahil moderasyon işlemlerini kaydedebilir.'],
       ['Biz kimiz', 'Bu hizmeti Lezzet-i Âlâ Börek işletir. Gizlilik soruları ve talepleriniz için aşağıdaki bilgilerden bize ulaşabilirsiniz.'],
       ['Topladığımız bilgiler', 'Hesap açarken adınızı, e-posta adresinizi, isteğe bağlı telefon numaranızı ve kimlik doğrulama bilgilerinizi işleriz. Profil fotoğrafı eklerseniz profilinizde göstermek için saklarız. Siparişler ürünleri, adetleri, fiyatları, zamanı, durumu ve ödeme onayını içerir. Üyelik kayıtları paket, tarihler, Coins bakiyesi ve kullanımını içerir.'],
       ['Bilgileri nasıl kullanırız', 'Bilgileri giriş, sipariş ve üyelik yönetimi, mağazada ödeme onayı, destek, hizmet güvenliği ve yasal veya muhasebe yükümlülükleri için kullanırız. Menüyü hesap açmadan inceleyebilirsiniz.'],
       ['Bildirimler', 'İzin verirseniz sipariş ve üyelik güncellemeleri için cihaz bildirim belirtecini ve dil tercihinizi işleriz. Bildirimleri cihaz ayarlarından kapatabilirsiniz.'],
       ['Hizmet sağlayıcıları', 'Yetkili personel sipariş ve üyelik yönetimi için gereken bilgilere erişebilir. Supabase kimlik doğrulama, veri tabanı ve depolama sağlar. Expo ve Apple veya Google bildirimleri iletebilir. Yapılandırılmış e-posta sağlayıcımız hesap ve şifre sıfırlama e-postaları gönderebilir. Veriler sağlayıcıların sistemlerinin bulunduğu ülkelerde işlenebilir.'],
       ['Ödeme ve takip', 'Ödemeler restoranda yapılır. Uygulama kart veya banka bilgisi toplamaz. Kişisel bilgileri satmayız veya üçüncü taraf reklamları için kullanmayız. Oturum için gerekli depolama girişinizi açık tutar.'],
-      ['Saklama ve tercihleriniz', 'Bilgileri hizmet ve yasal, vergi ve muhasebe yükümlülükleri için gerektiği sürece saklarız. Erişim, düzeltme veya hesap ve kişisel veri silme talebi için bize ulaşın. Yasal olarak gerekli bazı kayıtlar saklanabilir.'],
+      ['Saklama ve tercihleriniz', 'Bilgileri hizmet ve yasal, vergi ve muhasebe yükümlülükleri için gerektiği sürece saklarız. Müşteriler Profil → Hesap işlemleri → Hesabı sil yoluyla hesaplarını kalıcı olarak silebilir. Etkin üyelikler ve tamamlanmamış siparişler iptal edilir, kişisel profil bilgileri kaldırılır. Yasal olarak gerekli sınırlı kayıtlar saklanabilir. Erişim, düzeltme veya silme konusunda yardım için bize ulaşın.'],
       ['Güvenlik ve güncellemeler', 'Bilgileri korumak için erişim kontrolleri ve sağlayıcı önlemleri kullanırız. Hiçbir çevrimiçi hizmet mutlak güvenlik sağlayamaz. Politika değiştiğinde sayfayı ve tarihi güncelleriz.']
     ],
     termsSections: [
@@ -55,13 +57,14 @@ const content = {
     privacyIntro: 'تشرح هذه السياسة كيفية تعامل Lezzet-i Âlâ Börek مع بياناتك عند استخدام التطبيق أو الموقع.',
     termsIntro: 'توضح هذه الشروط كيفية استخدام خدمة الطلبات والعضوية في Lezzet-i Âlâ Börek.',
     privacySections: [
+      ['البلاغات والمراجعة', 'عند الإبلاغ عن مشكلة نخزن معرّف حسابك والبلاغ ووقته لمراجعته. يستطيع مالك المطعم مراجعة صور الملفات الشخصية وتسجيل إجراءات المراجعة، بما فيها أسباب حظر الحساب أو إزالة الصورة.'],
       ['من نحن', 'يدير Lezzet-i Âlâ Börek هذه الخدمة. يمكنك التواصل معنا بشأن الخصوصية عبر البيانات أدناه.'],
       ['البيانات التي نجمعها', 'عند إنشاء حساب نعالج الاسم والبريد الإلكتروني ورقم الهاتف الاختياري وبيانات المصادقة. إذا أضفت صورة شخصية نخزنها لعرضها في ملفك. تشمل الطلبات المنتجات والكميات والأسعار والوقت والحالة وتأكيد الدفع. تشمل سجلات العضوية الباقة والتواريخ ورصيد Coins واستخدامه.'],
       ['كيف نستخدم البيانات', 'نستخدم البيانات لتسجيل الدخول وإدارة الطلبات والعضويات وتأكيد الدفع في المحل وتقديم الدعم وحماية الخدمة والوفاء بالالتزامات القانونية والمحاسبية. يمكنك تصفح القائمة دون حساب.'],
       ['الإشعارات', 'إذا سمحت بالإشعارات نعالج رمز إشعارات الجهاز وتفضيل اللغة لإرسال تحديثات الطلبات والعضوية. يمكنك إيقافها من إعدادات جهازك.'],
       ['مشاركة البيانات ومزودو الخدمة', 'يمكن للموظفين المخولين الوصول إلى البيانات اللازمة لإدارة الطلبات والعضويات. تقدم Supabase خدمات المصادقة وقاعدة البيانات والتخزين. قد ترسل Expo ومنصة Apple أو Google الإشعارات. وقد يرسل مزود البريد رسائل الحساب وإعادة تعيين كلمة المرور. قد تُعالج البيانات في البلدان التي تعمل فيها أنظمة المزودين.'],
       ['الدفع والتتبع', 'يتم الدفع في المحل. لا يجمع التطبيق بيانات البطاقة أو البنك. لا نبيع البيانات الشخصية ولا نستخدمها لإعلانات الأطراف الأخرى. يُستخدم تخزين الجلسة الضروري لإبقائك مسجلًا للدخول.'],
-      ['الاحتفاظ وخياراتك', 'نحتفظ بالبيانات بالقدر اللازم لتقديم الخدمة والوفاء بالالتزامات القانونية والضريبية والمحاسبية. تواصل معنا لطلب الاطلاع على بياناتك أو تصحيحها أو حذف حسابك وبياناتك. قد نحتفظ ببعض السجلات إذا تطلب القانون ذلك.'],
+      ['الاحتفاظ وخياراتك', 'نحتفظ بالبيانات بالقدر اللازم لتقديم الخدمة والوفاء بالالتزامات القانونية والضريبية والمحاسبية. يستطيع العميل حذف حسابه نهائيًا من الملف الشخصي ثم إجراءات الحساب ثم حذف الحساب. تُلغى العضويات النشطة والطلبات غير المكتملة وتُزال بيانات الملف الشخصي. قد تُحفظ سجلات محدودة إذا تطلب القانون ذلك. تواصل معنا للاطلاع على بياناتك أو تصحيحها أو للمساعدة في الحذف.'],
       ['الأمان والتحديثات', 'نستخدم ضوابط الوصول وإجراءات حماية مزودي الخدمة لحماية البيانات. لا يمكن لأي خدمة عبر الإنترنت ضمان الأمان المطلق. نحدّث هذه الصفحة وتاريخها عند تغيير السياسة.']
     ],
     termsSections: [

@@ -38,14 +38,14 @@ Deno.serve(async (request) => {
   if (adminUserError || !adminUser?.user) {
     return Response.json({ error: 'CUSTOMER_ACCOUNT_NOT_FOUND' }, { status: 404, headers: corsHeaders });
   }
-  // Protect every shop owner before changing Auth, storage, or profile data.
-  const { data: shopAdmin, error: shopAdminError } = await adminClient
-    .from('shop_admins').select('role').eq('user_id', user.id).maybeSingle();
-  if (shopAdminError) {
-    console.error('customer_deletion', 'owner_check', shopAdminError.code);
-    return Response.json({ error: 'ACCOUNT_DELETION_FAILED' }, { status: 500, headers: corsHeaders });
+  // The security-definer RPC checks ownership without exposing shop records.
+  // A retry is permitted only after the server marked an earlier request.
+  const { data: eligible, error: eligibilityError } = await userClient.rpc('can_delete_customer_account');
+  if (eligibilityError) {
+    console.error('customer_deletion', 'eligibility', eligibilityError.code);
+    return Response.json({ error: 'ACCOUNT_ELIGIBILITY_CHECK_FAILED' }, { status: 500, headers: corsHeaders });
   }
-  if (shopAdmin?.role === 'owner') {
+  if (eligible !== true && !retryingDeletion) {
     return Response.json({ error: 'SHOP_OWNER_ACCOUNT_PROTECTED' }, { status: 403, headers: corsHeaders });
   }
   const { error: markerError } = await adminClient.auth.admin.updateUserById(user.id, {
@@ -53,7 +53,7 @@ Deno.serve(async (request) => {
   });
   if (markerError) {
     console.error('customer_deletion', 'mark_request', markerError.code);
-    return Response.json({ error: 'ACCOUNT_DELETION_FAILED' }, { status: 500, headers: corsHeaders });
+    return Response.json({ error: 'ACCOUNT_DELETION_MARK_FAILED' }, { status: 500, headers: corsHeaders });
   }
   // A saved avatar URL can outlive its storage object. List first so a
   // missing object does not prevent account deletion. Also clean up uploads
