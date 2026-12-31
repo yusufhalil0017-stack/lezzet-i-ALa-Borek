@@ -59,17 +59,31 @@ Deno.serve(async (request) => {
   // missing object does not prevent account deletion. Also clean up uploads
   // that were never saved to the profile.
   const avatarBucket = adminClient.storage.from('customer-avatars');
-  const { data: avatarFiles, error: listError } = await avatarBucket.list(user.id, { search: 'avatar', limit: 100 });
-  if (listError) {
-    console.error('customer_deletion', 'list_avatar', listError.name);
-    return Response.json({ error: 'ACCOUNT_AVATAR_DELETION_FAILED' }, { status: 500, headers: corsHeaders });
-  }
-  if (avatarFiles?.some(file => file.name === 'avatar')) {
-    const { error: avatarError } = await avatarBucket.remove([`${user.id}/avatar`]);
-    if (avatarError) {
-      console.error('customer_deletion', 'remove_avatar', avatarError.name);
-      return Response.json({ error: 'ACCOUNT_AVATAR_DELETION_FAILED' }, { status: 500, headers: corsHeaders });
+  try {
+    // Include old and unsaved uploads in this user's folder. Collect paths
+    // before removing them so pagination is not shifted by deletion.
+    const folders = [user.id];
+    const paths: string[] = [];
+    while (folders.length) {
+      const folder = folders.pop()!;
+      for (let offset = 0; ; offset += 100) {
+        const { data, error } = await avatarBucket.list(folder, { limit: 100, offset });
+        if (error) throw error;
+        for (const entry of data ?? []) {
+          const path = `${folder}/${entry.name}`;
+          if (entry.id) paths.push(path);
+          else folders.push(path);
+        }
+        if ((data?.length ?? 0) < 100) break;
+      }
     }
+    for (let i = 0; i < paths.length; i += 100) {
+      const { error } = await avatarBucket.remove(paths.slice(i, i + 100));
+      if (error) throw error;
+    }
+  } catch (error) {
+    console.error('customer_deletion', 'remove_avatar', error instanceof Error ? error.name : 'storage_error');
+    return Response.json({ error: 'ACCOUNT_AVATAR_DELETION_FAILED' }, { status: 500, headers: corsHeaders });
   }
   if (profile?.avatar_url) {
     const { error: clearAvatarError } = await adminClient.from('customer_profiles').update({ avatar_url: null }).eq('id', profile.id);

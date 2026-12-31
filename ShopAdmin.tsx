@@ -1,24 +1,28 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Image, Modal, Platform, RefreshControl, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, useWindowDimensions, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { PasswordInput } from './components/PasswordInput';
 import * as ImagePicker from 'expo-image-picker';
 import type { User } from '@supabase/supabase-js';
 import { customerSupabase as supabase } from './lib/supabase';
 import { registerStaffPushDevice, unregisterStaffPushDevice } from './lib/pushNotifications';
 import { emptyNutritionFacts, nutritionFields } from './lib/nutrition';
+import { allergenCopy, allergenKeys, allergenLabels } from './lib/allergens';
+import { serviceCopy, setProductAvailability } from './lib/shopService';
+import ShopServiceSettings from './components/ShopServiceSettings';
 import { getProductImage } from './lib/productImages';
 import { usePullToRefresh } from './lib/usePullToRefresh';
 import ShopModeration from './components/ShopModeration';
 import {
   archiveShopMembership, createShopProduct, fetchShopAdminRole, fetchShopMemberships, fetchShopOrders, fetchShopPlans, fetchShopProducts,
   getShopAdminAuthRedirectUrl, signInShopAdmin, signOutShopAdmin, updateShopOrder,
-  updateShopPlan, updateShopProduct, uploadShopProductImage, fetchShopSalesSummary, fetchShopMembershipSummary,
+  updateShopPlan, updateShopProduct, setShopProductAllergens, uploadShopProductImage, fetchShopSalesSummary, fetchShopMembershipSummary,
   type ShopSalesSummary, type ShopMembershipSummary, type ShopMembership, type ShopOrder,
   type ShopPlan, type ShopProduct, type ShopAdminRole,
 } from './lib/shopAdmin';
 
 type Lang = 'tr' | 'ar' | 'en';
-type Tab = 'home' | 'orders' | 'revenue' | 'products' | 'memberships' | 'customerHistory' | 'plans' | 'staff' | 'moderation';
+type Tab = 'home' | 'orders' | 'revenue' | 'products' | 'memberships' | 'customerHistory' | 'plans' | 'staff' | 'moderation' | 'service';
 
 const planFieldLabels = {
   ar: { price: 'سعر الباقة (TL)', coins: 'رصيد الباقة (Coins)' },
@@ -138,8 +142,6 @@ export default function ShopAdmin({ visible, onClose, lang, passwordSetup = fals
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
-  const [passwordVisible, setPasswordVisible] = useState(false);
-  const [newPasswordVisible, setNewPasswordVisible] = useState(false);
   const [recoveryMode, setRecoveryMode] = useState(false);
   const [tab, setTab] = useState<Tab>('home');
   const [orders, setOrders] = useState<ShopOrder[]>([]);
@@ -326,7 +328,7 @@ export default function ShopAdmin({ visible, onClose, lang, passwordSetup = fals
     setNutritionEditorOpen(false);
     setIsNewProduct(true);
     setProductImagePreview(null);
-    setEditingProduct({ id: '', name_tr: '', name_ar: '', name_en: '', category: 'bakery', price_try: 0, is_active: true, nutrition_facts: emptyNutritionFacts, nutrition_basis: null, image_url: null });
+    setEditingProduct({ id: '', name_tr: '', name_ar: '', name_en: '', category: 'bakery', price_try: 0, is_active: true, is_available: true, nutrition_facts: emptyNutritionFacts, nutrition_basis: null, image_url: null, allergens: null });
   };
 
   const chooseProductImage = async () => {
@@ -348,8 +350,15 @@ export default function ShopAdmin({ visible, onClose, lang, passwordSetup = fals
       const imageUrl = productImagePreview ? await uploadShopProductImage(productImagePreview.uri, productImagePreview.mimeType) : editingProduct.image_url;
       const productToSave = { ...editingProduct, id: isNewProduct ? makeProductId(editingProduct.name_en || editingProduct.name_tr) : editingProduct.id, image_url: imageUrl };
       if (!productToSave.id) { setProductEditError(t.error); return; }
-      if (isNewProduct) await createShopProduct(productToSave);
+      if (isNewProduct) {
+        await createShopProduct(productToSave);
+        // Keep the created ID if saving allergen information needs a retry.
+        setIsNewProduct(false);
+        setEditingProduct(productToSave);
+      }
       else await updateShopProduct(productToSave);
+      await setShopProductAllergens(productToSave.id, productToSave.allergens);
+      await setProductAvailability(productToSave.id, productToSave.is_available);
       setProducts((current) => isNewProduct ? [...current, productToSave] : current.map((product) => product.id === productToSave.id ? productToSave : product));
       setSaved(t.saved);
       setEditingProduct(null);
@@ -380,7 +389,7 @@ export default function ShopAdmin({ visible, onClose, lang, passwordSetup = fals
 
   const moderationTitle = lang === 'ar' ? 'البلاغات والصور' : lang === 'tr' ? 'Bildirimler ve fotoğraflar' : 'Reports and photos';
   const sectionTitles: Record<Tab, string> = {
-    home: t.home, orders: t.orders, revenue: t.revenue, products: t.products, memberships: t.memberships, customerHistory: t.customerHistory, plans: t.plans, staff: t.staff, moderation: moderationTitle,
+    home: t.home, orders: t.orders, revenue: t.revenue, products: t.products, memberships: t.memberships, customerHistory: t.customerHistory, plans: t.plans, staff: t.staff, moderation: moderationTitle, service: serviceCopy[lang].settings,
   };
   const memberCustomerGroups = useMemo(() => {
     const groups = new Map<string, { customer_id: string; customer: ShopMembership['customer']; memberships: ShopMembership[]; orders: ShopOrder[] }>();
@@ -456,6 +465,7 @@ export default function ShopAdmin({ visible, onClose, lang, passwordSetup = fals
     { id: 'orders', title: t.orders, detail: t.ordersDetail },
     { id: 'revenue', title: t.revenue, detail: t.revenueDetail },
     { id: 'products', title: t.products, detail: t.productsDetail },
+    { id: 'service', title: serviceCopy[lang].settings, detail: serviceCopy[lang].hours },
     { id: 'memberships', title: t.memberships, detail: t.membershipsDetail },
     { id: 'customerHistory', title: t.customerHistory, detail: t.customerHistoryDetail },
     { id: 'plans', title: t.plans, detail: t.plansDetail },
@@ -476,12 +486,7 @@ export default function ShopAdmin({ visible, onClose, lang, passwordSetup = fals
       {recoveryMode ? <ScrollView style={styles.scroll} contentContainerStyle={styles.login} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
         <Text style={styles.loginTitle}>{t.resetTitle}</Text>
         <Text style={styles.fieldLabel}>{t.newPassword}</Text>
-        <View style={[styles.passwordInputShell, isRtl && styles.rtl]}>
-          <TextInput style={[styles.passwordInputField, isRtl && styles.passwordInputRtl]} value={newPassword} onChangeText={setNewPassword} placeholder={t.newPassword} secureTextEntry={!newPasswordVisible} autoCapitalize="none" />
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel={newPasswordVisible ? t.hidePassword : t.showPassword} style={styles.passwordToggle} onPress={() => setNewPasswordVisible((current) => !current)}>
-            <Text style={styles.passwordToggleText}>{newPasswordVisible ? t.hidePassword : t.showPassword}</Text>
-          </TouchableOpacity>
-        </View>
+        <PasswordInput lang={lang} value={newPassword} onChangeText={setNewPassword} placeholder={t.newPassword} accessibilityLabel={t.newPassword} textContentType="newPassword" autoComplete="new-password" />
         {error ? <Text style={styles.error}>{error}</Text> : null}
         <TouchableOpacity disabled={busy || newPassword.length < 6} style={[styles.primary, busy && styles.disabled]} onPress={() => void updateRecoveredPassword()}>
           <Text style={styles.primaryText}>{busy ? t.loading : t.newPassword}</Text>
@@ -491,12 +496,7 @@ export default function ShopAdmin({ visible, onClose, lang, passwordSetup = fals
         <Text style={styles.fieldLabel}>{t.email}</Text>
         <TextInput style={styles.input} value={email} onChangeText={setEmail} placeholderTextColor="#bcb0a5" placeholder={t.email} autoCapitalize="none" keyboardType="email-address" />
         <Text style={styles.fieldLabel}>{t.password}</Text>
-        <View style={[styles.passwordInputShell, isRtl && styles.rtl]}>
-          <TextInput style={[styles.passwordInputField, isRtl && styles.passwordInputRtl]} value={password} onChangeText={setPassword} placeholder={t.password} secureTextEntry={!passwordVisible} autoCapitalize="none" />
-          <TouchableOpacity accessibilityRole="button" accessibilityLabel={passwordVisible ? t.hidePassword : t.showPassword} style={styles.passwordToggle} onPress={() => setPasswordVisible((current) => !current)}>
-            <Text style={styles.passwordToggleText}>{passwordVisible ? t.hidePassword : t.showPassword}</Text>
-          </TouchableOpacity>
-        </View>
+        <PasswordInput lang={lang} value={password} onChangeText={setPassword} placeholder={t.password} accessibilityLabel={t.password} textContentType="password" autoComplete="current-password" />
         <Text style={[styles.help, isRtl && styles.textRtl]}>{t.authRequired}</Text>
         {error ? <Text style={styles.error}>{error}</Text> : null}
         {saved ? <Text style={styles.saved}>{saved}</Text> : null}
@@ -548,6 +548,7 @@ export default function ShopAdmin({ visible, onClose, lang, passwordSetup = fals
           </View>) : <Text style={styles.empty}>{t.noOrders}</Text>}
           </>}
 
+          {tab === 'service' && <ShopServiceSettings lang={lang} />}
           {tab === 'products' && <>
             <View style={[styles.productActionRow, isRtl && styles.rtl]}>
               <TouchableOpacity accessibilityRole="button" disabled={busy || isRemovingProduct} style={[styles.primary, styles.productAddButton]} onPress={openNewProductEditor}><Text numberOfLines={1} style={styles.primaryText}>＋ {productText.add}</Text></TouchableOpacity>
@@ -711,6 +712,22 @@ export default function ShopAdmin({ visible, onClose, lang, passwordSetup = fals
               <Text style={[styles.productEditorLabel, isRtl && styles.textRtl]}>{t.price}</Text>
               <TextInput style={[styles.input, isRtl && styles.textRtl]} value={String(editingProduct.price_try)} keyboardType="numeric" placeholderTextColor="#bcb0a5" placeholder={t.price} onChangeText={(value) => setEditingProduct((current) => current ? { ...current, price_try: Number.parseInt(value, 10) || 0 } : current)} />
               <View style={styles.productVisibilityStatus}><Text style={styles.productVisibilityStatusText}>{editingProduct.is_active ? t.active : t.inactive}</Text></View>
+              <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: editingProduct.is_available }} style={styles.secondary} onPress={() => setEditingProduct(current => current ? { ...current, is_available: !current.is_available } : current)}>
+                <Text style={styles.secondaryText}>{editingProduct.is_available ? '✓' : '□'}  {serviceCopy[lang].available}</Text>
+              </TouchableOpacity>
+              <Text style={[styles.productEditorLabel, isRtl && styles.textRtl]}>{allergenCopy[lang].edit}</Text>
+              <TouchableOpacity accessibilityRole="checkbox" accessibilityState={{ checked: editingProduct.allergens !== null }} style={styles.secondary} onPress={() => setEditingProduct(current => current ? { ...current, allergens: current.allergens === null ? [] : null } : current)}>
+                <Text style={styles.secondaryText}>{editingProduct.allergens === null ? '□' : '✓'}  {allergenCopy[lang].verified}</Text>
+              </TouchableOpacity>
+              {editingProduct.allergens !== null && <View style={styles.statusRow}>
+                {allergenKeys.map(key => {
+                  const selected = editingProduct.allergens?.includes(key) ?? false;
+                  return <TouchableOpacity key={key} accessibilityRole="checkbox" accessibilityState={{ checked: selected }} style={[styles.statusChip, selected && styles.statusChipSelected]} onPress={() => setEditingProduct(current => current && current.allergens !== null ? { ...current, allergens: selected ? current.allergens.filter(item => item !== key) : [...current.allergens, key] } : current)}>
+                    <Text style={[styles.statusChipText, selected && styles.statusChipTextSelected]}>{allergenLabels[key][lang]}</Text>
+                  </TouchableOpacity>;
+                })}
+                <Text style={[styles.help, isRtl && styles.textRtl]}>{allergenCopy[lang].note}</Text>
+              </View>}
               {!isNewProduct && !editingProduct.is_active && <TouchableOpacity accessibilityRole="button" disabled={busy} style={styles.secondary} onPress={() => void setProductMenuVisibility(editingProduct, true)}><Text style={styles.secondaryText}>{productText.restore}</Text></TouchableOpacity>}
               <TouchableOpacity accessibilityRole="button" style={styles.secondary} onPress={() => setNutritionEditorOpen((open) => !open)}><Text style={styles.secondaryText}>{nutritionEditorOpen ? nutritionText.hide : nutritionText.edit}</Text></TouchableOpacity>
               {nutritionEditorOpen && <View style={styles.nutritionForm}>

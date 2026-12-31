@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Image, ImageBackground, KeyboardAvoidingView, Modal, Platform, RefreshControl, ScrollView, StatusBar, StyleSheet, Text, TextInput, TouchableOpacity, useWindowDimensions, View, type ScrollViewInstance } from 'react-native';
+import { PasswordInput } from './components/PasswordInput';
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as ImagePicker from 'expo-image-picker';
 import * as Linking from 'expo-linking';
@@ -13,6 +14,8 @@ import { submitCustomerOrder } from './lib/orders';
 import { fetchCustomerMembership, type CustomerMembership } from './lib/memberships';
 import { fetchMembershipPlans, type MembershipPlan } from './lib/plans';
 import { nutritionFields } from './lib/nutrition';
+import { allergenCopy, allergenLabels } from './lib/allergens';
+import { estimatedPickupTime, fetchShopService, serviceCopy, shopIsOpen, type ShopService } from './lib/shopService';
 import ShopAdmin from './ShopAdmin';
 import { getProductImage, heroImage, isIllustrativeProductImage } from './lib/productImages';
 import { fetchCustomerCoinHistory, type MembershipCoinOrder } from './lib/membershipCoins';
@@ -142,6 +145,9 @@ function AppContent() {
   const mainScrollRef = useRef<ScrollViewInstance>(null);
   const [activeTab, setActiveTab] = useState<CustomerTab>('home');
   const [nutritionProduct, setNutritionProduct] = useState<MenuProduct | null>(null);
+  const [menuSearch, setMenuSearch] = useState('');
+  const [shopService, setShopService] = useState<ShopService | null>(null);
+  const [clock, setClock] = useState(() => new Date());
   const [lang, setLang] = useState<Lang>('tr');
   const [onboardingVisible, setOnboardingVisible] = useState(false);
   const [welcomeLanguageVisible, setWelcomeLanguageVisible] = useState(false);
@@ -468,6 +474,19 @@ function AppContent() {
     return () => { void client.removeChannel(channel); };
   }, [customerProfile?.id, loadCoinHistory, loadCustomerOrders]);
   useEffect(() => { void loadProducts(); }, [loadProducts]);
+  useEffect(() => {
+    const refresh = () => { void fetchShopService().then(setShopService); setClock(new Date()); };
+    refresh();
+    const timer = setInterval(() => { refresh(); void loadProducts(true); }, 60000);
+    return () => clearInterval(timer);
+  }, [loadProducts]);
+  const shopOpen = shopIsOpen(shopService?.weekly_hours, clock);
+  const serviceText = serviceCopy[lang];
+  const pickupClock = shopService?.pickup_minutes != null ? estimatedPickupTime(shopService.pickup_minutes, clock, lang) : null;
+  const normalizeSearch = (value: string) => value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u065f]/g, '').replace(/ı/g, 'i').trim();
+  const menuQuery = normalizeSearch(menuSearch);
+  const filteredProducts = products.filter(p => !menuQuery || [p.tr, p.ar, p.en].some(name => normalizeSearch(name).includes(menuQuery)));
+  const unavailableInCart = Object.keys(cart).some(id => !products.some(p => p.id === id && p.is_available));
   useEffect(() => { void fetchMembershipPlans().then(setMembershipPlans).catch(() => setMembershipPlans([])); }, []);
   const count = useMemo(() => Object.values(cart).reduce((a, b) => a + b, 0), [cart]);
   const subtotal = useMemo(() => Object.entries(cart).reduce((sum, [id, quantity]) => sum + (products.find((p) => p.id === id)?.price ?? 0) * quantity, 0), [cart, products]);
@@ -508,12 +527,16 @@ function AppContent() {
     return [...groups.values()];
   }, [coinHistory]);
   const label = (p: MenuProduct) => p[lang];
-  const add = (id: string) => setCart((old) => ({ ...old, [id]: (old[id] || 0) + 1 }));
+  const add = (id: string) => {
+    if (!products.some(p => p.id === id && p.is_available)) return;
+    setCart((old) => ({ ...old, [id]: (old[id] || 0) + 1 }));
+  };
   const dismissCustomerPrompt = () => {
     setCustomerPrompt(false);
     setPendingCheckout(false);
   };
   const openCheckout = () => {
+    if (unavailableInCart) return;
     if (customerProfile) {
       setOrderId(null);
       setOrderDueAtShop(0);
@@ -837,6 +860,11 @@ function AppContent() {
     } catch (error) {
       const message = error instanceof Error ? error.message : '';
       console.error('Order submission failed', error);
+      if (message === 'PRODUCT_UNAVAILABLE') {
+        setOrderError(serviceCopy[lang].unavailable);
+        void loadProducts(true);
+        return;
+      }
       setOrderError(message === 'SUBSCRIPTION_CREDIT_EXCEEDED' ? t.subscriptionOverLimit : message === 'MEMBERSHIP_BALANCE_EXCEEDED' ? t.balanceOverLimit : message === 'ACTIVE_MEMBERSHIP_REQUIRED' ? orderMethodText.membershipExpired : message === 'ACTIVE_MEMBERSHIP_EXISTS' ? orderMethodText.activePlanExists : t.orderError);
     } finally {
       setOrderSending(false);
@@ -871,7 +899,7 @@ function AppContent() {
           </View>
           <Text style={styles.title}>Lezzet-i Âlâ{ '\n' }Börek</Text>
           <Text style={[styles.tagline, isRtl && styles.textRtl]}>{t.subtitle}</Text>
-          <View style={[styles.heroBottom, isRtl && styles.rowRtl]}><Text style={styles.open}>●  OPEN TODAY</Text><Text style={styles.time}>08:00 — 21:00</Text></View>
+          <View style={[styles.heroBottom, isRtl && styles.rowRtl]}><Text style={[styles.open, shopOpen === false && { color: '#f1a08b' }]}>{shopOpen === null ? serviceText.unknown : `●  ${shopOpen ? serviceText.open : serviceText.closed}`}</Text></View>
         </ImageBackground>
 
         {customerProfile ? <View style={[styles.customerAccountBar, isRtl && styles.rowRtl]}><Text style={[styles.customerGreeting, isRtl && styles.textRtl]}>{c.thanks}, {customerProfile.name}</Text></View> : <View style={[styles.guestAccountBar, styles.centeredSection, isRtl && styles.rowRtl]}><TouchableOpacity onPress={openCustomerSignIn}><Text style={[styles.guestAccountLink, isRtl && styles.textRtl]}>{c.accountAccess}</Text></TouchableOpacity></View>}
@@ -1020,9 +1048,11 @@ function AppContent() {
               </View>;
             })}
             <View style={[styles.totalRow, isRtl && styles.rowRtl]}><Text style={[styles.totalText, isRtl && styles.textRtl]}>{t.total}</Text><Text style={styles.totalText}>{subtotal.toLocaleString(lang)} TL</Text></View>
+            {shopService?.pickup_minutes != null && <Text style={[styles.explain, isRtl && styles.textRtl]}>{serviceText.pickup} · {shopService.pickup_minutes} {serviceText.minutes}{pickupClock ? ` · ${lang === 'ar' ? 'إذا تم التأكيد الآن' : lang === 'tr' ? 'Şimdi onaylanırsa' : 'If confirmed now'} ${pickupClock}` : ''}</Text>}
+            {unavailableInCart && <Text style={[styles.explain, { color: '#f1a08b' }]}>{serviceText.unavailable}</Text>}
             {cartClearConfirm ? <View style={styles.cartConfirmBox}><Text style={[styles.explain, isRtl && styles.textRtl]}>{customerPageCopy[lang].confirmClear}</Text><View style={[styles.cartConfirmActions, isRtl && styles.rowRtl]}><TouchableOpacity style={styles.cartKeepButton} onPress={() => setCartClearConfirm(false)}><Text style={styles.cartKeepText}>{customerPageCopy[lang].keepCart}</Text></TouchableOpacity><TouchableOpacity style={styles.cartClearConfirmButton} onPress={() => { setCart({}); setCartClearConfirm(false); }}><Text style={styles.cartClearText}>{customerPageCopy[lang].confirm}</Text></TouchableOpacity></View></View> : <View style={[styles.cartActions, isRtl && styles.rowRtl]}>
               <TouchableOpacity style={styles.cartClearButton} onPress={() => setCartClearConfirm(true)}><Text style={styles.cartClearText}>{customerPageCopy[lang].clearCart}</Text></TouchableOpacity>
-              <TouchableOpacity accessibilityRole="button" style={styles.cartReviewButton} onPress={openCheckout}><Text style={styles.cartReviewText}>{t.checkoutCta}</Text></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" disabled={unavailableInCart} style={[styles.cartReviewButton, unavailableInCart && { opacity: 0.5 }]} onPress={openCheckout}><Text style={styles.cartReviewText}>{t.checkoutCta}</Text></TouchableOpacity>
             </View>}
           </>}
         </View>}
@@ -1051,21 +1081,26 @@ function AppContent() {
 
         {activeTab === 'menu' && <>
         <View style={[styles.orderRow, styles.centeredSection, isRtl && styles.rowRtl]}><Text style={[styles.section, isRtl && styles.textRtl]}>{t.menu}</Text></View>
+        <TextInput accessibilityLabel={serviceText.search} style={[styles.customerInput, styles.centeredSection, isRtl && styles.textRtl]} placeholder={serviceText.search} placeholderTextColor="#bcb0a5" value={menuSearch} onChangeText={setMenuSearch} />
+        <Text style={[styles.explain, styles.centeredSection, isRtl && styles.textRtl]}>{shopOpen === null ? serviceText.unknown : shopOpen ? serviceText.open : serviceText.closed}</Text>
+        {menuQuery && filteredProducts.length === 0 ? <Text style={[styles.menuState, isRtl && styles.textRtl]}>{serviceText.noResults}</Text> : null}
         {menuStatus === 'loading' && <Text style={[styles.menuState, isRtl && styles.textRtl]}>{t.menuLoading}</Text>}
         {menuStatus === 'error' && <View style={styles.menuStateBox}><Text style={[styles.menuState, isRtl && styles.textRtl]}>{t.menuError}</Text><TouchableOpacity onPress={() => void loadProducts()}><Text style={styles.menuRetry}>{t.retry}</Text></TouchableOpacity></View>}
         {menuStatus === 'empty' && <Text style={[styles.menuState, isRtl && styles.textRtl]}>{t.menuEmpty}</Text>}
-        {menuStatus === 'ready' && (['bakery', 'dessert', 'drinks'] as const).map((category) => <View key={category} style={[styles.categorySection, styles.centeredSection]}>
+        {menuStatus === 'ready' && (['bakery', 'dessert', 'drinks'] as const).filter(category => filteredProducts.some(p => p.category === category)).map((category) => <View key={category} style={[styles.categorySection, styles.centeredSection]}>
           <Text style={[styles.category, isRtl && styles.textRtl]}>{t[category]}</Text>
-          <View style={styles.productGrid}>{products.filter((p) => p.category === category).map((p) => <View key={p.id} style={[styles.productCard, { width: windowWidth >= 980 ? (Math.min(windowWidth - 28, 1180) - 24) / 3 : (Math.min(windowWidth - 28, 1180) - 12) / 2 }]}>
+          <View style={styles.productGrid}>{filteredProducts.filter((p) => p.category === category).map((p) => <View key={p.id} style={[styles.productCard, { width: windowWidth >= 980 ? (Math.min(windowWidth - 28, 1180) - 24) / 3 : (Math.min(windowWidth - 28, 1180) - 12) / 2 }]}>
             {getProductImage(p) ? <Image source={getProductImage(p)!} accessibilityLabel={label(p)} style={styles.productPhoto} resizeMode="cover" /> : <View style={styles.productPhotoPlaceholder}><Text style={styles.productPhotoPlaceholderMark}>▧</Text><Text style={styles.productPhotoPlaceholderText}>{photoComingCopy[lang]}</Text></View>}
             <View style={styles.productCardBody}>
               <Text numberOfLines={2} style={[styles.productName, isRtl && styles.textRtl]}>{label(p)}</Text><Text style={[styles.productSub, isRtl && styles.textRtl]}>{p.price} TL</Text>
+              {!p.is_available && <Text style={{ color: '#f1a08b', fontSize: 11 }}>{serviceText.unavailable}</Text>}
               {isIllustrativeProductImage(p) && <Text style={{ color: '#b9ada3', fontSize: 10, marginTop: 3 }}>{lang === 'ar' ? 'صورة توضيحية' : lang === 'tr' ? 'Temsili fotoğraf' : 'Illustrative photo'}</Text>}
               <TouchableOpacity onPress={() => setNutritionProduct(p)} style={styles.nutritionLink}><Text style={styles.nutritionLinkText}>{lang === 'ar' ? 'المعلومات الغذائية' : lang === 'tr' ? 'Besin değerleri' : 'Nutrition facts'}</Text></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" onPress={() => setNutritionProduct(p)} style={styles.nutritionLink}><Text style={styles.nutritionLinkText}>{allergenCopy[lang].title}</Text></TouchableOpacity>
             </View>
             <View style={[styles.productActions, isRtl && styles.rowRtl]}>
               {cart[p.id] ? <><TouchableOpacity accessibilityLabel="Decrease quantity" style={styles.quantityButton} onPress={() => decrease(p.id)}><Text style={styles.quantityButtonText}>−</Text></TouchableOpacity><Text style={styles.quantityText}>{cart[p.id]}</Text></> : null}
-              <TouchableOpacity accessibilityLabel={`Add ${label(p)}`} style={styles.addButton} onPress={() => add(p.id)}><Text style={styles.addText}>+</Text></TouchableOpacity>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Add ${label(p)}`} disabled={!p.is_available} style={[styles.addButton, !p.is_available && { opacity: 0.4 }]} onPress={() => add(p.id)}><Text style={styles.addText}>+</Text></TouchableOpacity>
             </View>
           </View>)}</View>
         </View>)}
@@ -1119,7 +1154,7 @@ function AppContent() {
               <Text style={[styles.customerMessage, isRtl && styles.textRtl]}>{authText.resetHint}</Text>
               <View style={styles.customerField}>
                 <Text style={[styles.customerFieldLabel, isRtl && styles.textRtl]}>{authText.resetTitle}</Text>
-                <TextInput style={[styles.customerInput, styles.customerAuthInput]} value={customerPassword} onChangeText={setCustomerPassword} placeholder={authText.resetTitle} placeholderTextColor="#bcb0a5" accessibilityLabel={authText.resetTitle} secureTextEntry autoCapitalize="none" autoCorrect={false} textContentType="newPassword" autoComplete="new-password" returnKeyType="done" />
+                <PasswordInput lang={lang} value={customerPassword} onChangeText={setCustomerPassword} placeholder={authText.resetTitle} placeholderTextColor="#bcb0a5" accessibilityLabel={authText.resetTitle} textContentType="newPassword" autoComplete="new-password" returnKeyType="done" />
               </View>
               {customerError ? <Text style={[styles.customerError, isRtl && styles.textRtl]}>{customerError}</Text> : null}
               <TouchableOpacity disabled={savingCustomer} style={[styles.customerSave, savingCustomer && styles.customerSaveDisabled]} onPress={saveCustomerDetails}><Text style={styles.customerSaveText}>{savingCustomer ? '…' : authText.updatePassword}</Text></TouchableOpacity>
@@ -1141,7 +1176,7 @@ function AppContent() {
               </View>
               <View style={styles.customerField}>
                 <Text style={[styles.customerFieldLabel, isRtl && styles.textRtl]}>{c.password}</Text>
-                <TextInput style={[styles.customerInput, styles.customerAuthInput]} value={customerPassword} onChangeText={setCustomerPassword} placeholder={c.password} placeholderTextColor="#bcb0a5" accessibilityLabel={c.password} secureTextEntry autoCapitalize="none" autoCorrect={false} autoComplete={customerAccountMode === 'signup' ? 'new-password' : 'current-password'} textContentType={customerAccountMode === 'signup' ? 'newPassword' : 'password'} returnKeyType={customerAccountMode === 'signup' ? 'next' : 'done'} />
+                <PasswordInput key={customerAccountMode} lang={lang} value={customerPassword} onChangeText={setCustomerPassword} placeholder={c.password} placeholderTextColor="#bcb0a5" accessibilityLabel={c.password} autoComplete={customerAccountMode === 'signup' ? 'new-password' : 'current-password'} textContentType={customerAccountMode === 'signup' ? 'newPassword' : 'password'} returnKeyType={customerAccountMode === 'signup' ? 'next' : 'done'} />
               </View>
               {customerAccountMode === 'signin' && <TouchableOpacity onPress={() => void requestCustomerPasswordReset()}><Text style={[styles.privacyLink, isRtl && styles.textRtl]}>{authText.forgot}</Text></TouchableOpacity>}
               {customerAccountMode === 'signup' && <View style={styles.customerField}>
@@ -1239,7 +1274,7 @@ function AppContent() {
               <TouchableOpacity accessibilityRole="button" accessibilityLabel={profileText.cancel} style={styles.profileCloseIcon} onPress={() => { setProfilePasswordVisible(false); setProfileError(''); setProfileMessage(''); setProfileVisible(true); }}><Text style={styles.profileCloseIconText}>×</Text></TouchableOpacity>
             </View>
             <Text style={[styles.profileLabel, isRtl && styles.textRtl]}>{profileText.newPassword}</Text>
-            <TextInput style={[styles.customerInput, isRtl && styles.textRtl]} value={profilePassword} onChangeText={(value) => { setProfilePassword(value); setProfileError(''); setProfileMessage(''); }} placeholderTextColor="#bcb0a5" placeholder={profileText.newPassword} secureTextEntry autoCapitalize="none" autoCorrect={false} textContentType="newPassword" autoComplete="new-password" />
+            <PasswordInput lang={lang} value={profilePassword} onChangeText={(value) => { setProfilePassword(value); setProfileError(''); setProfileMessage(''); }} placeholderTextColor="#bcb0a5" placeholder={profileText.newPassword} accessibilityLabel={profileText.newPassword} textContentType="newPassword" autoComplete="new-password" />
             {profileMessage ? <Text style={[styles.profileSuccess, isRtl && styles.textRtl]}>{profileMessage}</Text> : null}
             {profileError ? <Text style={[styles.customerError, isRtl && styles.textRtl]}>{profileError}</Text> : null}
             <TouchableOpacity disabled={savingProfilePassword || profilePassword.length < 6} style={[styles.customerSave, (savingProfilePassword || profilePassword.length < 6) && styles.customerSaveDisabled]} onPress={() => void saveProfilePassword()}><Text style={styles.customerSaveText}>{savingProfilePassword ? '…' : profileText.updatePassword}</Text></TouchableOpacity>
@@ -1252,6 +1287,9 @@ function AppContent() {
           <TouchableOpacity style={StyleSheet.absoluteFill} accessible={false} activeOpacity={1} onPress={() => setNutritionProduct(null)} />
           <ScrollView style={styles.customerModalScroll} contentContainerStyle={styles.nutritionCard}>
             <Text style={[styles.nutritionTitle, isRtl && styles.textRtl]}>{nutritionProduct ? label(nutritionProduct) : ''}</Text>
+            <Text style={[styles.nutritionSubtitle, isRtl && styles.textRtl]}>{allergenCopy[lang].title}</Text>
+            <Text style={[styles.nutritionEstimateNote, isRtl && styles.textRtl]}>{nutritionProduct?.allergens == null ? allergenCopy[lang].unknown : nutritionProduct.allergens.length ? nutritionProduct.allergens.map(key => allergenLabels[key][lang]).join(' · ') : allergenCopy[lang].none}</Text>
+            <Text style={[styles.nutritionEstimateNote, isRtl && styles.textRtl]}>{allergenCopy[lang].note}</Text>
             <Text style={[styles.nutritionSubtitle, isRtl && styles.textRtl]}>{nutritionCopy[lang].title}</Text>
             <Text style={[styles.nutritionBasis, isRtl && styles.textRtl]}>{nutritionProduct?.nutrition_basis ? nutritionCopy[lang].basisLabel.replace('{basis}', nutritionProduct.nutrition_basis) : nutritionCopy[lang].basisMissing}</Text>
             <Text style={[styles.nutritionEstimateNote, isRtl && styles.textRtl]}>{nutritionCopy[lang].estimateNote}</Text>

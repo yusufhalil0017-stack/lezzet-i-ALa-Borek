@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "574427962673",
+    "project_id": "lezzet-i-ala-borek",
+    "storage_bucket": "lezzet-i-ala-borek.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:574427962673:android:1956442fcc2885d04e6410",
+        "android_client_info": {
+          "package_name": "io.kktc.cafe"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBBZJRAuKbX4uo1l89SszUFOM36uyfEdQ4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

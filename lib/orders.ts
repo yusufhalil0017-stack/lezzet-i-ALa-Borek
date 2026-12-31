@@ -41,6 +41,7 @@ export async function submitCustomerOrder(input: OrderSubmission): Promise<Order
   const { data, error } = rpcResponse;
 
   if (error) {
+    if (error.message.includes('PRODUCT_UNAVAILABLE') || error.message.includes('no longer available')) throw new Error('PRODUCT_UNAVAILABLE');
     if (error.message.includes('An active membership already exists')) throw new Error('ACTIVE_MEMBERSHIP_EXISTS');
     if (error.message.includes('MEMBERSHIP_BALANCE_EXCEEDED')) throw new Error('MEMBERSHIP_BALANCE_EXCEEDED');
     if (error.message.includes('SUBSCRIPTION_CREDIT_EXCEEDED')) throw new Error('SUBSCRIPTION_CREDIT_EXCEEDED');

@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import type { User } from '@supabase/supabase-js';
 import { customerSupabase as supabase } from './supabase';
 import { emptyNutritionFacts, normalizeNutritionFacts, type NutritionFacts } from './nutrition';
+import { allergenKeys, type Allergen } from './allergens';
 import { fetchShopMembershipCoinHistory, type MembershipCoinOrder } from './membershipCoins';
 
 export type ShopOrder = {
@@ -32,6 +33,8 @@ export type ShopProduct = {
   id: string; name_tr: string; name_ar: string; name_en: string;
   category: 'bakery' | 'dessert' | 'drinks'; price_try: number; is_active: boolean;
   nutrition_facts: NutritionFacts; nutrition_basis: string | null; image_url: string | null;
+  allergens: Allergen[] | null;
+  is_available: boolean;
 };
 
 export type ShopPlan = {
@@ -144,8 +147,12 @@ export async function fetchShopProducts(): Promise<ShopProduct[]> {
     ...product,
     nutrition_facts: normalizeNutritionFacts(product.nutrition_facts ?? emptyNutritionFacts),
     nutrition_basis: product.nutrition_basis ?? null,
+    allergens: Array.isArray(product.allergens) ? product.allergens.filter((key) => allergenKeys.includes(key)) : null,
+    is_available: product.is_available !== false,
   }));
 }
+export const setShopProductAllergens = (id: string, allergens: Allergen[] | null) =>
+  rpc<null>('shop_admin_set_product_allergens', { p_id: id, p_allergens: allergens });
 export const fetchShopPlans = () => rpc<ShopPlan[]>('shop_admin_list_plans');
 export const fetchShopMemberships = () => rpc<ShopMembership[]>('shop_admin_list_memberships');
 
